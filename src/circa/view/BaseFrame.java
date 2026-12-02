@@ -2,6 +2,8 @@ package circa.view;
 
 import circa.model.Person;
 import java.awt.BorderLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -13,7 +15,13 @@ public abstract class BaseFrame extends JFrame {
     protected BaseFrame(String systemTitle, Person user, int width, int height, Runnable onLogout) {
         super("CIRCA");
         this.onLogout = onLogout;
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                logout();
+            }
+        });
         setSize(width, height);
         setLocationRelativeTo(null);
 
@@ -30,6 +38,9 @@ public abstract class BaseFrame extends JFrame {
     }
 
     protected void logout() {
+        if (!Messages.confirm(this, "Are you sure you want to log out?")) {
+            return;
+        }
         dispose();
         onLogout.run();
     }
