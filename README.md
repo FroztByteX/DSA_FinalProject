@@ -71,16 +71,6 @@ The project addresses two problems: slowdowns when the amount of library data gr
 
 Alternatively, open the project in an IDE (NetBeans, IntelliJ IDEA, Eclipse), mark `src` as the source folder, and run `circa.Main`.
 
-### First run and default account
-
-The program does not come with any sample books or students. On the first run it creates a `data/` folder next to where it is started, containing only one librarian account:
-
-| Role | ID | Password |
-|---|---|---|
-| Librarian | LIB001 | admin123 |
-
-Log in as the librarian to add books and students. Students can also register themselves from the login screen. If no librarian account exists in the saved data, this default account is created again.
-
 ### Saved data
 
 The `data/` folder holds `users.txt`, `books.txt`, `borrow_records.txt` and `transactions.txt`, and is updated after every change. To start again from an empty system, close the program and delete the `data/` folder. Data files saved by an earlier version (without book release dates) still load; those books simply show no release date until a librarian edits them. The undo history only lasts for the current session.
