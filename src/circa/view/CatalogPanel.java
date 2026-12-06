@@ -26,6 +26,7 @@ public class CatalogPanel extends RefreshablePanel {
     private final JComboBox<BookSort> sortBox = new JComboBox<>(BookSort.values());
     private final JPanel cardGrid = new JPanel(new GridLayout(1, PAGE_SIZE, 10, 10));
     private final JPanel pagination = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
+    private final DateRangeBar releaseFilter = new DateRangeBar("Release date", () -> runSearch(true));
     private Book[] results = new Book[0];
     private int page = 1;
     private boolean loading;
@@ -45,7 +46,11 @@ public class CatalogPanel extends RefreshablePanel {
         toolbar.add(searchField, BorderLayout.CENTER);
         toolbar.add(controls, BorderLayout.EAST);
 
-        add(toolbar, BorderLayout.NORTH);
+        JPanel north = new JPanel(new BorderLayout(5, 5));
+        north.add(toolbar, BorderLayout.NORTH);
+        north.add(releaseFilter, BorderLayout.SOUTH);
+
+        add(north, BorderLayout.NORTH);
         add(cardGrid, BorderLayout.CENTER);
         add(pagination, BorderLayout.SOUTH);
 
@@ -80,7 +85,8 @@ public class CatalogPanel extends RefreshablePanel {
     private void runSearch(boolean resetPage) {
         String category = (String) categoryBox.getSelectedItem();
         results = controller.searchBooks(searchField.getText(),
-                ALL_CATEGORIES.equals(category) ? null : category, (BookSort) sortBox.getSelectedItem());
+                ALL_CATEGORIES.equals(category) ? null : category, (BookSort) sortBox.getSelectedItem(),
+                releaseFilter.getFrom(), releaseFilter.getTo());
         if (resetPage) {
             page = 1;
         }
@@ -141,6 +147,7 @@ public class CatalogPanel extends RefreshablePanel {
                 + "\nAuthor: " + book.getAuthor()
                 + "\nISBN: " + book.getIsbn()
                 + "\nCategory: " + book.getCategory()
+                + "\nRelease date: " + (book.getReleaseDate() == null ? "-" : Formats.date(book.getReleaseDate()))
                 + "\nCopies available: " + book.getAvailableCopies() + " of " + book.getTotalCopies()
                 + "\nStudents in reservation queue: " + book.getReservations().size());
     }
@@ -156,7 +163,8 @@ public class CatalogPanel extends RefreshablePanel {
 
     private void borrow(Book book) {
         Result<BorrowRecord> result = controller.borrow(student, book.getId());
-        boolean canReserve = !result.isSuccess() && !book.isAvailable() && !holdsBook(book);
+        boolean canReserve = !result.isSuccess() && !book.isAvailable() && !holdsBook(book)
+                && controller.borrowRestriction(student) == null;
         if (!canReserve) {
             Messages.show(this, result);
         } else if (Messages.confirm(this, "No copies are available right now. Reserve this book instead?")) {

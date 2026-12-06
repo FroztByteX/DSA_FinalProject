@@ -76,7 +76,7 @@ public class FileDataStore implements DataStore {
 
     private String booksText() {
         StringBuilder text = new StringBuilder(TextRecord.join("id", "title", "author", "isbn", "category",
-                "totalCopies", "availableCopies", "reservations")).append('\n');
+                "totalCopies", "availableCopies", "reservations", "releaseDate")).append('\n');
         for (Book book : books.findAll()) {
             StringBuilder queue = new StringBuilder();
             for (String studentId : book.getReservations()) {
@@ -87,7 +87,8 @@ public class FileDataStore implements DataStore {
             }
             text.append(TextRecord.join(book.getId(), book.getTitle(), book.getAuthor(), book.getIsbn(),
                     book.getCategory(), String.valueOf(book.getTotalCopies()),
-                    String.valueOf(book.getAvailableCopies()), queue.toString())).append('\n');
+                    String.valueOf(book.getAvailableCopies()), queue.toString(),
+                    book.getReleaseDate() == null ? "" : book.getReleaseDate().toString())).append('\n');
         }
         return text.toString();
     }
@@ -151,7 +152,8 @@ public class FileDataStore implements DataStore {
 
     private void loadBooks() throws IOException {
         for (String[] f : readRows(BOOKS)) {
-            Book book = new Book(f[0], f[1], f[2], f[3], f[4], Integer.parseInt(f[5]));
+            LocalDate releaseDate = f.length > 8 && !f[8].isBlank() ? LocalDate.parse(f[8]) : null;
+            Book book = new Book(f[0], f[1], f[2], f[3], f[4], Integer.parseInt(f[5]), releaseDate);
             book.restoreAvailableCopies(Integer.parseInt(f[6]));
             if (f.length > 7 && !f[7].isBlank()) {
                 for (String studentId : f[7].split(";")) {

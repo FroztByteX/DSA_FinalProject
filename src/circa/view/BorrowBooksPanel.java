@@ -36,6 +36,9 @@ public class BorrowBooksPanel extends RefreshablePanel {
         top.add(bookIdField);
         top.add(borrow);
         top.add(reserve);
+        top.add(new JLabel("Limits: " + controller.maxActiveLoans() + " books at a time, "
+                + controller.loanDays() + "-day loans, " + controller.maxReservations()
+                + " reservations, no borrowing while a book is overdue."));
 
         JButton cancel = new JButton("Cancel Selected Request");
         JPanel pending = new JPanel(new BorderLayout());

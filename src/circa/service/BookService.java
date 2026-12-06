@@ -6,8 +6,12 @@ import circa.storage.DataStore;
 import circa.structures.MergeSort;
 import circa.structures.MyHashTable;
 import circa.structures.MyLinkedList;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class BookService {
+    private static final DateTimeFormatter US_DATE = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
     private final BookRepository books;
     private final DataStore store;
 
@@ -21,17 +25,27 @@ public class BookService {
     }
 
     public Book[] search(String keyword, String category, BookSort sort) {
+        return search(keyword, category, sort, null, null);
+    }
+
+    /** Searches by keyword and category, optionally limited to books released between from and to. */
+    public Book[] search(String keyword, String category, BookSort sort, LocalDate releasedFrom,
+                         LocalDate releasedTo) {
         String key = keyword == null ? "" : keyword.trim().toLowerCase();
         boolean anyCategory = category == null || category.isBlank();
         MyLinkedList<Book> matches = new MyLinkedList<>();
         if (!key.isEmpty()) {
             Book exact = books.findById(key);
-            if (exact != null && (anyCategory || exact.getCategory().equalsIgnoreCase(category))) {
+            if (exact != null && (anyCategory || exact.getCategory().equalsIgnoreCase(category))
+                    && DateParser.inRange(exact.getReleaseDate(), releasedFrom, releasedTo)) {
                 matches.add(exact);
             }
         }
         for (Book book : books.findAllByTitle()) {
             if (!anyCategory && !book.getCategory().equalsIgnoreCase(category)) {
+                continue;
+            }
+            if (!DateParser.inRange(book.getReleaseDate(), releasedFrom, releasedTo)) {
                 continue;
             }
             if (matchesKeyword(book, key) && !contains(matches, book)) {
@@ -62,7 +76,14 @@ public class BookService {
                 || book.getTitle().toLowerCase().contains(key)
                 || book.getAuthor().toLowerCase().contains(key)
                 || book.getIsbn().toLowerCase().contains(key)
-                || book.getCategory().toLowerCase().contains(key);
+                || book.getCategory().toLowerCase().contains(key)
+                || matchesReleaseDate(book, key);
+    }
+
+    /** A keyword such as 2019, 2019-05 or 05/14 finds books by release date. */
+    private boolean matchesReleaseDate(Book book, String key) {
+        LocalDate date = book.getReleaseDate();
+        return date != null && (date.toString().contains(key) || US_DATE.format(date).contains(key));
     }
 
     public String[] categories() {
@@ -92,19 +113,19 @@ public class BookService {
         return total;
     }
 
-    public void addBook(String id, String title, String author, String isbn, String category, int copies)
-            throws LibraryException {
-        validate(id, title, author, category, copies);
+    public void addBook(String id, String title, String author, String isbn, String category, int copies,
+                        LocalDate releaseDate) throws LibraryException {
+        validate(id, title, author, category, copies, releaseDate);
         if (books.findById(id) != null) {
             throw new LibraryException("A book with ID " + id.trim().toUpperCase() + " already exists.");
         }
-        books.save(new Book(id, title, author, isbn, category, copies));
+        books.save(new Book(id, title, author, isbn, category, copies, releaseDate));
         store.save();
     }
 
-    public void updateBook(String id, String title, String author, String isbn, String category, int copies)
-            throws LibraryException {
-        validate(id, title, author, category, copies);
+    public void updateBook(String id, String title, String author, String isbn, String category, int copies,
+                           LocalDate releaseDate) throws LibraryException {
+        validate(id, title, author, category, copies, releaseDate);
         Book book = books.findById(id);
         if (book == null) {
             throw new LibraryException("Book not found.");
@@ -114,7 +135,7 @@ public class BookService {
         } catch (IllegalArgumentException e) {
             throw new LibraryException(e.getMessage());
         }
-        book.updateDetails(title, author, isbn, category);
+        book.updateDetails(title, author, isbn, category, releaseDate);
         books.reindex();
         store.save();
     }
@@ -131,14 +152,17 @@ public class BookService {
         store.save();
     }
 
-    private void validate(String id, String title, String author, String category, int copies)
-            throws LibraryException {
+    private void validate(String id, String title, String author, String category, int copies,
+                          LocalDate releaseDate) throws LibraryException {
         if (id == null || id.isBlank() || title == null || title.isBlank()
                 || author == null || author.isBlank() || category == null || category.isBlank()) {
             throw new LibraryException("Book ID, title, author and category are required.");
         }
         if (copies < 1) {
             throw new LibraryException("Copies must be at least 1.");
+        }
+        if (releaseDate != null && releaseDate.isAfter(LocalDate.now())) {
+            throw new LibraryException("Release date cannot be in the future.");
         }
     }
 }

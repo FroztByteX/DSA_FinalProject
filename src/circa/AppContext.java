@@ -6,6 +6,7 @@ import circa.controller.StudentController;
 import circa.model.Librarian;
 import circa.model.Person;
 import circa.model.Student;
+import circa.model.UserRole;
 import circa.repository.BookRepository;
 import circa.repository.BorrowRecordRepository;
 import circa.repository.TransactionRepository;
@@ -28,6 +29,8 @@ import java.nio.file.Paths;
 
 public class AppContext {
     private static final Path DATA_DIRECTORY = Paths.get("data");
+    private static final String DEFAULT_LIBRARIAN_ID = "LIB001";
+    private static final String DEFAULT_LIBRARIAN_PASSWORD = "admin123";
 
     private AuthController authController;
     private StudentController studentController;
@@ -39,7 +42,7 @@ public class AppContext {
             build(true);
         } catch (StorageException e) {
             startupWarning = e.getMessage() + "\nThe unreadable files were moved to "
-                    + backUpCorruptData() + ". Starting with fresh sample data.";
+                    + backUpCorruptData() + ". Starting with empty data.";
             build(false);
         }
     }
@@ -54,8 +57,11 @@ public class AppContext {
 
         if (useSavedData && store.hasSavedData()) {
             store.load();
+            if (ensureLibrarian(userRepository)) {
+                store.save();
+            }
         } else {
-            SampleData.load(userRepository, bookRepository);
+            ensureLibrarian(userRepository);
             store.save();
         }
 
@@ -68,6 +74,20 @@ public class AppContext {
         authController = new AuthController(userService);
         studentController = new StudentController(bookService, borrowingService);
         adminController = new AdminController(bookService, borrowingService, userService);
+    }
+
+    /**
+     * The system needs at least one librarian, otherwise nobody could add books or manage the library.
+     * If none exists, a default librarian account is created. Returns true if one was created.
+     */
+    private boolean ensureLibrarian(UserRepository users) {
+        for (Person person : users.findAll()) {
+            if (person.getRole() == UserRole.LIBRARIAN) {
+                return false;
+            }
+        }
+        users.save(new Librarian(DEFAULT_LIBRARIAN_ID, "Head Librarian", DEFAULT_LIBRARIAN_PASSWORD));
+        return true;
     }
 
     private String backUpCorruptData() {

@@ -1,6 +1,7 @@
 package circa.view;
 
 import circa.model.Book;
+import circa.service.DateParser;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
@@ -18,6 +19,7 @@ public class BookFormDialog extends JDialog {
     private final JTextField authorField = new JTextField(18);
     private final JTextField isbnField = new JTextField(18);
     private final JTextField categoryField = new JTextField(18);
+    private final JTextField releaseDateField = new JTextField(18);
     private final JTextField copiesField = new JTextField(18);
     private boolean confirmed;
 
@@ -30,6 +32,7 @@ public class BookFormDialog extends JDialog {
             authorField.setText(existing.getAuthor());
             isbnField.setText(existing.getIsbn());
             categoryField.setText(existing.getCategory());
+            releaseDateField.setText(Formats.date(existing.getReleaseDate()));
             copiesField.setText(String.valueOf(existing.getTotalCopies()));
         } else {
             copiesField.setText("1");
@@ -47,6 +50,8 @@ public class BookFormDialog extends JDialog {
         form.add(isbnField);
         form.add(new JLabel("Category:"));
         form.add(categoryField);
+        form.add(new JLabel("Release Date (" + DateParser.FORMAT_HINT + "):"));
+        form.add(releaseDateField);
         form.add(new JLabel("Copies:"));
         form.add(copiesField);
 
@@ -89,6 +94,10 @@ public class BookFormDialog extends JDialog {
 
     public String getCategory() {
         return categoryField.getText();
+    }
+
+    public String getReleaseDateText() {
+        return releaseDateField.getText();
     }
 
     public String getCopiesText() {

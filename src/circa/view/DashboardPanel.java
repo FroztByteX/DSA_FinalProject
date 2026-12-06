@@ -2,6 +2,7 @@ package circa.view;
 
 import circa.controller.StudentController;
 import circa.model.Book;
+import circa.model.BorrowRecord;
 import circa.model.Student;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -19,8 +20,10 @@ public class DashboardPanel extends RefreshablePanel {
     private final StudentController controller;
     private final Navigator navigator;
     private final JLabel welcomeLabel = new JLabel();
+    private final JLabel noticeLabel = new JLabel();
     private final JLabel availableLabel = new JLabel("0", SwingConstants.CENTER);
     private final JLabel borrowedLabel = new JLabel("0", SwingConstants.CENTER);
+    private final JLabel dueTodayLabel = new JLabel("0", SwingConstants.CENTER);
     private final JLabel overdueLabel = new JLabel("0", SwingConstants.CENTER);
     private final JLabel pendingLabel = new JLabel("0", SwingConstants.CENTER);
     private final JPanel recentGrid = new JPanel(new GridLayout(1, RECENT_COUNT, 10, 10));
@@ -32,14 +35,18 @@ public class DashboardPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel stats = new JPanel(new GridLayout(1, 4, 10, 10));
+        JPanel stats = new JPanel(new GridLayout(1, 5, 10, 10));
         stats.add(statCard("Total Available Books", availableLabel));
         stats.add(statCard("Currently Borrowed Books", borrowedLabel));
+        stats.add(statCard("Due Today", dueTodayLabel));
         stats.add(statCard("Overdue Books", overdueLabel));
         stats.add(statCard("Pending Borrow Requests", pendingLabel));
 
         JPanel top = new JPanel(new BorderLayout(10, 10));
-        top.add(welcomeLabel, BorderLayout.NORTH);
+        JPanel greeting = new JPanel(new GridLayout(0, 1));
+        greeting.add(welcomeLabel);
+        greeting.add(noticeLabel);
+        top.add(greeting, BorderLayout.NORTH);
         top.add(stats, BorderLayout.CENTER);
 
         JPanel recent = new JPanel(new BorderLayout());
@@ -72,12 +79,29 @@ public class DashboardPanel extends RefreshablePanel {
         return card;
     }
 
+    private String dueTodayNotice(BorrowRecord[] dueToday) {
+        if (dueToday.length == 0) {
+            return " ";
+        }
+        StringBuilder titles = new StringBuilder();
+        for (BorrowRecord record : dueToday) {
+            if (titles.length() > 0) {
+                titles.append(", ");
+            }
+            titles.append('"').append(record.getBook().getTitle()).append('"');
+        }
+        return "Due today (please return): " + titles;
+    }
+
     @Override
     public void refresh() {
         welcomeLabel.setText("Welcome back, " + student.getName() + "!");
         availableLabel.setText(String.valueOf(controller.totalAvailableCopies()));
-        borrowedLabel.setText(String.valueOf(controller.activeLoanCount(student)));
+        borrowedLabel.setText(controller.activeLoanCount(student) + " / " + controller.maxActiveLoans());
+        BorrowRecord[] dueToday = controller.dueToday(student);
+        dueTodayLabel.setText(String.valueOf(dueToday.length));
         overdueLabel.setText(String.valueOf(controller.overdueCount(student)));
+        noticeLabel.setText(dueTodayNotice(dueToday));
         pendingLabel.setText(String.valueOf(controller.pendingRequestCount(student)));
 
         recentGrid.removeAll();

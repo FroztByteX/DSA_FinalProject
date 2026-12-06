@@ -1,6 +1,7 @@
 package circa.model;
 
 import circa.structures.MyQueue;
+import java.time.LocalDate;
 
 public class Book {
     private final String id;
@@ -8,11 +9,18 @@ public class Book {
     private String author;
     private String isbn;
     private String category;
+    private LocalDate releaseDate;
     private int totalCopies;
     private int availableCopies;
     private final MyQueue<String> reservations = new MyQueue<>();
 
     public Book(String id, String title, String author, String isbn, String category, int totalCopies) {
+        this(id, title, author, isbn, category, totalCopies, null);
+    }
+
+    public Book(String id, String title, String author, String isbn, String category, int totalCopies,
+                LocalDate releaseDate) {
+        this.releaseDate = releaseDate;
         this.id = id.trim().toUpperCase();
         this.title = title.trim();
         this.author = author.trim();
@@ -42,6 +50,10 @@ public class Book {
         return category;
     }
 
+    public LocalDate getReleaseDate() {
+        return releaseDate;
+    }
+
     public int getTotalCopies() {
         return totalCopies;
     }
@@ -66,7 +78,8 @@ public class Book {
         return isAvailable() ? "Available" : "Borrowed";
     }
 
-    public void updateDetails(String title, String author, String isbn, String category) {
+    public void updateDetails(String title, String author, String isbn, String category, LocalDate releaseDate) {
+        this.releaseDate = releaseDate;
         this.title = title.trim();
         this.author = author.trim();
         this.isbn = isbn.trim();

@@ -2,6 +2,7 @@ package circa.view;
 
 import circa.controller.AdminController;
 import circa.model.BorrowRecord;
+import circa.service.RecordDateField;
 import circa.service.RecordSort;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -10,6 +11,7 @@ import java.awt.GridLayout;
 import java.time.LocalDate;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -26,6 +28,9 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
     private final DefaultTableModel model = Widgets.readOnlyModel(
             "Record ID", "Book", "Student", "Borrow Date", "Due Date", "Return Date", "Status");
     private final JList<String> actionList = new JList<>();
+    private final JComboBox<RecordDateField> dateFieldBox = new JComboBox<>(RecordDateField.values());
+    private final JCheckBox dueTodayBox = new JCheckBox("Due today only");
+    private final DateRangeBar dateFilter = new DateRangeBar("", this::refresh);
 
     public ManageBorrowingRecordsPanel(AdminController controller) {
         this.controller = controller;
@@ -47,11 +52,22 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
         recent.add(listScroll, BorderLayout.CENTER);
         recent.add(undoButton, BorderLayout.SOUTH);
 
-        add(top, BorderLayout.NORTH);
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filters.add(new JLabel("Filter by:"));
+        filters.add(dateFieldBox);
+        filters.add(dateFilter);
+        filters.add(dueTodayBox);
+        JPanel north = new JPanel(new GridLayout(0, 1));
+        north.add(top);
+        north.add(filters);
+
+        add(north, BorderLayout.NORTH);
         add(new JScrollPane(new JTable(model)), BorderLayout.CENTER);
         add(recent, BorderLayout.SOUTH);
 
         sortBox.addActionListener(e -> refresh());
+        dateFieldBox.addActionListener(e -> refresh());
+        dueTodayBox.addActionListener(e -> refresh());
         issueButton.addActionListener(e -> issueBook());
         undoButton.addActionListener(e -> {
             Messages.show(this, controller.undoLast());
@@ -78,7 +94,10 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
     public void refresh() {
         LocalDate today = LocalDate.now();
         model.setRowCount(0);
-        for (BorrowRecord record : controller.allRecords((RecordSort) sortBox.getSelectedItem())) {
+        BorrowRecord[] shown = controller.allRecords((RecordSort) sortBox.getSelectedItem(),
+                (RecordDateField) dateFieldBox.getSelectedItem(), dateFilter.getFrom(), dateFilter.getTo(),
+                dueTodayBox.isSelected());
+        for (BorrowRecord record : shown) {
             model.addRow(new Object[]{record.getId(), record.getBook().getTitle(), record.getStudent().getId(),
                     Formats.date(record.getBorrowDate()), Formats.date(record.getDueDate()),
                     Formats.date(record.getReturnDate()), record.getStatus(today)});

@@ -50,6 +50,10 @@ public class BorrowRecord {
         return !isReturned() && today.isAfter(dueDate);
     }
 
+    public boolean isDueToday(LocalDate today) {
+        return !isReturned() && today.isEqual(dueDate);
+    }
+
     public void markReturned(LocalDate date) {
         this.returnDate = date;
     }
@@ -62,7 +66,10 @@ public class BorrowRecord {
         if (isReturned()) {
             return "Returned";
         }
-        return isOverdue(today) ? "Overdue" : "Borrowed";
+        if (isOverdue(today)) {
+            return "Overdue";
+        }
+        return isDueToday(today) ? "Due Today" : "Borrowed";
     }
 
     public String getDetails() {

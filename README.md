@@ -9,12 +9,16 @@ The project addresses two problems: slowdowns when the amount of library data gr
 **Main features**
 
 - Login and registration (passwords are stored as SHA-256 hashes)
-- Advanced book search by ID, title, author, ISBN or category, with sorting and paging
-- Borrowing and returning with due dates and overdue status
+- Advanced book search by ID, title, author, ISBN, category or release date, with sorting and paging
+- Release date range filter (type MM/dd/yyyy or just a year) and sorting by release date, for students and librarians
+- Borrowing and returning with due dates, **Due Today** and overdue status
+- Borrowing limits: up to 5 books at a time, 7-day loans, up to 3 pending reservations, and no borrowing while a book is overdue
+- Dashboard shows the books that are due today
 - First-in-first-out reservation queue for books with no available copies
 - Automatic update of book availability
 - Borrowing history that can be browsed forward and backward
 - Librarian dashboard: manage books, students, borrowing records and returns, plus undo
+- Librarian date filters: release date (books), borrow / due / return date and "due today only" (borrowing records), due date and "due today only" (returns)
 - Data saved to plain text (.txt) files and reloaded on the next start
 
 **Data structures and algorithms used**
@@ -48,39 +52,49 @@ The project addresses two problems: slowdowns when the amount of library data gr
 2. Compile the source code.
 
    macOS / Linux:
-   ```
+```
    mkdir -p out
    javac -d out $(find src -name "*.java")
-   ```
+```
 
    Windows (Command Prompt):
-   ```
+```
    mkdir out
    dir /s /b src\*.java > sources.txt
    javac -d out @sources.txt
-   ```
+```
 
 3. Start the program:
-   ```
+```
    java -cp out circa.Main
-   ```
+```
 
 Alternatively, open the project in an IDE (NetBeans, IntelliJ IDEA, Eclipse), mark `src` as the source folder, and run `circa.Main`.
 
-### Sample accounts
+### First run and default account
+
+The program does not come with any sample books or students. On the first run it creates a `data/` folder next to where it is started, containing only one librarian account:
 
 | Role | ID | Password |
 |---|---|---|
 | Librarian | LIB001 | admin123 |
-| Student | STU001 | pass1 |
-| Student | STU002 | pass2 |
-| Student | STU003 | pass3 |
 
-New students can also register from the login screen.
+Log in as the librarian to add books and students. Students can also register themselves from the login screen. If no librarian account exists in the saved data, this default account is created again.
 
 ### Saved data
 
-On the first run the program creates a `data/` folder next to where it is started, filled with sample books and accounts. It contains `users.txt`, `books.txt`, `borrow_records.txt` and `transactions.txt`, and is updated after every change. To reset the system to the sample data, close the program and delete the `data/` folder. The undo history only lasts for the current session.
+The `data/` folder holds `users.txt`, `books.txt`, `borrow_records.txt` and `transactions.txt`, and is updated after every change. To start again from an empty system, close the program and delete the `data/` folder. Data files saved by an earlier version (without book release dates) still load; those books simply show no release date until a librarian edits them. The undo history only lasts for the current session.
+
+### Borrowing rules
+
+| Rule | Value |
+|---|---|
+| Loan period | 7 days |
+| Books borrowed at the same time | 5 |
+| Pending reservations per student | 3 |
+| Borrowing while a book is overdue | Not allowed until it is returned |
+
+The limits are the constants at the top of `service/BorrowingService.java`.
 
 ### Logo
 
@@ -105,3 +119,4 @@ uml/            UML class diagram (PNG, PDF, SVG)
 
 The class diagram is in the `uml` folder: `class-diagram.png` (also available as `.pdf` and `.svg`).
 
+ 

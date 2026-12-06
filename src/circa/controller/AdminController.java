@@ -7,8 +7,10 @@ import circa.service.BookService;
 import circa.service.BookSort;
 import circa.service.BorrowingService;
 import circa.service.LibraryException;
+import circa.service.RecordDateField;
 import circa.service.RecordSort;
 import circa.service.UserService;
+import java.time.LocalDate;
 
 public class AdminController {
     private final BookService bookService;
@@ -21,22 +23,24 @@ public class AdminController {
         this.userService = userService;
     }
 
-    public Book[] searchInventory(String keyword, BookSort sort) {
-        return bookService.search(keyword, null, sort);
+    public Book[] searchInventory(String keyword, BookSort sort, LocalDate releasedFrom, LocalDate releasedTo) {
+        return bookService.search(keyword, null, sort, releasedFrom, releasedTo);
     }
 
-    public Result<Void> addBook(String id, String title, String author, String isbn, String category, int copies) {
+    public Result<Void> addBook(String id, String title, String author, String isbn, String category, int copies,
+                                LocalDate releaseDate) {
         try {
-            bookService.addBook(id, title, author, isbn, category, copies);
+            bookService.addBook(id, title, author, isbn, category, copies, releaseDate);
             return Result.ok("Book added.", null);
         } catch (LibraryException e) {
             return Result.fail(e.getMessage());
         }
     }
 
-    public Result<Void> updateBook(String id, String title, String author, String isbn, String category, int copies) {
+    public Result<Void> updateBook(String id, String title, String author, String isbn, String category, int copies,
+                                   LocalDate releaseDate) {
         try {
-            bookService.updateBook(id, title, author, isbn, category, copies);
+            bookService.updateBook(id, title, author, isbn, category, copies, releaseDate);
             return Result.ok("Book updated.", null);
         } catch (LibraryException e) {
             return Result.fail(e.getMessage());
@@ -87,12 +91,13 @@ public class AdminController {
         }
     }
 
-    public BorrowRecord[] allRecords(RecordSort sort) {
-        return borrowingService.allRecords(sort);
+    public BorrowRecord[] allRecords(RecordSort sort, RecordDateField field, LocalDate from, LocalDate to,
+                                     boolean dueTodayOnly) {
+        return borrowingService.allRecords(sort, field, from, to, dueTodayOnly);
     }
 
-    public BorrowRecord[] activeRecords(RecordSort sort) {
-        return borrowingService.allActiveRecords(sort);
+    public BorrowRecord[] activeRecords(RecordSort sort, LocalDate dueFrom, LocalDate dueTo, boolean dueTodayOnly) {
+        return borrowingService.activeRecords(sort, dueFrom, dueTo, dueTodayOnly);
     }
 
     public Result<BorrowRecord> issueBook(String studentId, String bookId) {

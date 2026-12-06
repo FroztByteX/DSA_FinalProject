@@ -9,6 +9,7 @@ import circa.service.BookSort;
 import circa.service.BorrowingService;
 import circa.service.LibraryException;
 import circa.service.TransactionSort;
+import java.time.LocalDate;
 
 public class StudentController {
     private final BookService bookService;
@@ -19,8 +20,9 @@ public class StudentController {
         this.borrowingService = borrowingService;
     }
 
-    public Book[] searchBooks(String keyword, String category, BookSort sort) {
-        return bookService.search(keyword, category, sort);
+    public Book[] searchBooks(String keyword, String category, BookSort sort, LocalDate releasedFrom,
+                              LocalDate releasedTo) {
+        return bookService.search(keyword, category, sort, releasedFrom, releasedTo);
     }
 
     public String[] categories() {
@@ -45,6 +47,31 @@ public class StudentController {
 
     public int overdueCount(Student student) {
         return borrowingService.countOverdue(student.getId());
+    }
+
+    public int dueTodayCount(Student student) {
+        return borrowingService.countDueToday(student.getId());
+    }
+
+    public BorrowRecord[] dueToday(Student student) {
+        return borrowingService.dueTodayOf(student.getId());
+    }
+
+    /** Why this student cannot borrow right now (overdue books or loan limit), or null if they can. */
+    public String borrowRestriction(Student student) {
+        return borrowingService.borrowRestriction(student.getId());
+    }
+
+    public int maxActiveLoans() {
+        return BorrowingService.MAX_ACTIVE_LOANS;
+    }
+
+    public int maxReservations() {
+        return BorrowingService.MAX_RESERVATIONS;
+    }
+
+    public int loanDays() {
+        return BorrowingService.LOAN_DAYS;
     }
 
     public int pendingRequestCount(Student student) {

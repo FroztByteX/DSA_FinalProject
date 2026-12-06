@@ -27,6 +27,8 @@ public class CatalogCardPanel extends BookCardPanel {
     protected void addInfo(JPanel info) {
         super.addInfo(info);
         info.add(new JLabel("Category: " + getBook().getCategory()));
+        info.add(new JLabel("Released: "
+                + (getBook().getReleaseDate() == null ? "-" : Formats.date(getBook().getReleaseDate()))));
         info.add(new JLabel("Status: " + getBook().getStatus()
                 + " (" + getBook().getAvailableCopies() + "/" + getBook().getTotalCopies() + ")"));
     }

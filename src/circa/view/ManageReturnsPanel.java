@@ -5,9 +5,11 @@ import circa.model.BorrowRecord;
 import circa.service.RecordSort;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -21,6 +23,8 @@ public class ManageReturnsPanel extends RefreshablePanel {
     private final DefaultTableModel model = Widgets.readOnlyModel(
             "Record ID", "Book", "Student", "Borrow Date", "Due Date", "Status");
     private final JTable table = new JTable(model);
+    private final JCheckBox dueTodayBox = new JCheckBox("Due today only");
+    private final DateRangeBar dueFilter = new DateRangeBar("Due date", this::refresh);
     private BorrowRecord[] rows = new BorrowRecord[0];
 
     public ManageReturnsPanel(AdminController controller) {
@@ -34,7 +38,13 @@ public class ManageReturnsPanel extends RefreshablePanel {
         toolbar.add(searchButton, BorderLayout.EAST);
         JPanel north = new JPanel(new BorderLayout(5, 10));
         north.add(new JLabel("Manage Returns (search by student ID, book ID or title)"), BorderLayout.NORTH);
-        north.add(toolbar, BorderLayout.CENTER);
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filters.add(dueFilter);
+        filters.add(dueTodayBox);
+        JPanel searchArea = new JPanel(new GridLayout(0, 1, 5, 5));
+        searchArea.add(toolbar);
+        searchArea.add(filters);
+        north.add(searchArea, BorderLayout.CENTER);
 
         JButton returnButton = new JButton("Process Return");
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -46,6 +56,7 @@ public class ManageReturnsPanel extends RefreshablePanel {
 
         searchButton.addActionListener(e -> refresh());
         searchField.addActionListener(e -> refresh());
+        dueTodayBox.addActionListener(e -> refresh());
         returnButton.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row < 0) {
@@ -68,7 +79,8 @@ public class ManageReturnsPanel extends RefreshablePanel {
     public void refresh() {
         String key = searchField.getText().trim().toLowerCase();
         LocalDate today = LocalDate.now();
-        BorrowRecord[] all = controller.activeRecords(RecordSort.OLDEST);
+        BorrowRecord[] all = controller.activeRecords(RecordSort.OLDEST, dueFilter.getFrom(), dueFilter.getTo(),
+                dueTodayBox.isSelected());
         int count = 0;
         BorrowRecord[] filtered = new BorrowRecord[all.length];
         for (BorrowRecord record : all) {

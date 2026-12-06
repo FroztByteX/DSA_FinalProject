@@ -22,6 +22,7 @@ import java.time.LocalDate;
 public class BorrowingService {
     public static final int LOAN_DAYS = 7;
     public static final int MAX_ACTIVE_LOANS = 5;
+    public static final int MAX_RESERVATIONS = 3;
 
     private final BookRepository books;
     private final UserRepository users;
@@ -78,8 +79,9 @@ public class BorrowingService {
         if (activeLoan(student, book) != null) {
             throw new LibraryException("You already borrowed this book.");
         }
-        if (countActiveLoans(student.getId()) >= MAX_ACTIVE_LOANS) {
-            throw new LibraryException("Borrowing limit reached (" + MAX_ACTIVE_LOANS + " books).");
+        String restriction = borrowRestriction(student.getId());
+        if (restriction != null) {
+            throw new LibraryException(restriction);
         }
         if (!book.isAvailable()) {
             throw new LibraryException("No copies are available right now. You can reserve this book.");
@@ -129,6 +131,10 @@ public class BorrowingService {
         }
         if (book.getReservations().contains(student.getId())) {
             throw new LibraryException("You are already in the reservation queue for this book.");
+        }
+        if (countPendingReservations(student.getId()) >= MAX_RESERVATIONS) {
+            throw new LibraryException("Reservation limit reached (" + MAX_RESERVATIONS
+                    + " books). Cancel a pending request first.");
         }
         book.getReservations().enqueue(student.getId());
         Transaction transaction = log(TransactionType.RESERVE, book, student);
@@ -185,6 +191,37 @@ public class BorrowingService {
         return count;
     }
 
+    public int countDueToday(String studentId) {
+        return dueTodayOf(studentId).length;
+    }
+
+    public BorrowRecord[] dueTodayOf(String studentId) {
+        MyLinkedList<BorrowRecord> result = new MyLinkedList<>();
+        LocalDate today = LocalDate.now();
+        for (BorrowRecord record : records.findByStudent(studentId)) {
+            if (record.isDueToday(today)) {
+                result.add(record);
+            }
+        }
+        return sortRecords(result, RecordSort.OLDEST);
+    }
+
+    /**
+     * Returns the reason a student may not borrow another book right now, or null if borrowing is allowed.
+     * Rules: no borrowing while a book is overdue, and at most MAX_ACTIVE_LOANS books at a time.
+     */
+    public String borrowRestriction(String studentId) {
+        int overdue = countOverdue(studentId);
+        if (overdue > 0) {
+            return "Borrowing is blocked: " + overdue + " book" + (overdue == 1 ? " is" : "s are")
+                    + " overdue. Please return " + (overdue == 1 ? "it" : "them") + " first.";
+        }
+        if (countActiveLoans(studentId) >= MAX_ACTIVE_LOANS) {
+            return "Borrowing limit reached (" + MAX_ACTIVE_LOANS + " books at a time). Return a book first.";
+        }
+        return null;
+    }
+
     public int countPendingReservations(String studentId) {
         int count = 0;
         for (Book book : books.findAll()) {
@@ -225,6 +262,34 @@ public class BorrowingService {
 
     public BorrowRecord[] allActiveRecords(RecordSort sort) {
         return sortRecords(records.findActive(), sort);
+    }
+
+    /** All records filtered by one of their dates (borrow, due or return) and/or by "due today". */
+    public BorrowRecord[] allRecords(RecordSort sort, RecordDateField field, LocalDate from, LocalDate to,
+                                     boolean dueTodayOnly) {
+        return sortRecords(filterRecords(records.findAll(), field, from, to, dueTodayOnly), sort);
+    }
+
+    /** Unreturned records filtered by due date range and/or by "due today". */
+    public BorrowRecord[] activeRecords(RecordSort sort, LocalDate dueFrom, LocalDate dueTo,
+                                        boolean dueTodayOnly) {
+        return sortRecords(filterRecords(records.findActive(), RecordDateField.DUE, dueFrom, dueTo, dueTodayOnly),
+                sort);
+    }
+
+    private MyLinkedList<BorrowRecord> filterRecords(Iterable<BorrowRecord> source, RecordDateField field,
+                                                     LocalDate from, LocalDate to, boolean dueTodayOnly) {
+        MyLinkedList<BorrowRecord> result = new MyLinkedList<>();
+        LocalDate today = LocalDate.now();
+        for (BorrowRecord record : source) {
+            if (dueTodayOnly && !record.isDueToday(today)) {
+                continue;
+            }
+            if (DateParser.inRange(field.of(record), from, to)) {
+                result.add(record);
+            }
+        }
+        return result;
     }
 
     private BorrowRecord[] sortRecords(MyLinkedList<BorrowRecord> list, RecordSort sort) {
