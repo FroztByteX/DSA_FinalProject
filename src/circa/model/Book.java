@@ -2,10 +2,7 @@ package circa.model;
 
 import circa.structures.MyQueue;
 import java.time.LocalDate;
-<<<<<<< HEAD
-=======
 import java.time.LocalDateTime;
->>>>>>> a821a9f (90% changes)
 
 public class Book {
     private final String id;
@@ -16,15 +13,12 @@ public class Book {
     private LocalDate releaseDate;
     private int totalCopies;
     private int availableCopies;
-<<<<<<< HEAD
-=======
     private String synopsis = "";
     private String publisher = "";
     private String language = "";
     private String pages = "";
     private LocalDateTime addedAt;
     private String coverPath = "";
->>>>>>> a821a9f (90% changes)
     private final MyQueue<String> reservations = new MyQueue<>();
 
     public Book(String id, String title, String author, String isbn, String category, int totalCopies) {
@@ -43,8 +37,6 @@ public class Book {
         this.availableCopies = totalCopies;
     }
 
-<<<<<<< HEAD
-=======
     public String getSynopsis() {
         return synopsis;
     }
@@ -84,7 +76,6 @@ public class Book {
         this.pages = pages.trim();
     }
 
->>>>>>> a821a9f (90% changes)
     public String getId() {
         return id;
     }

@@ -76,12 +76,8 @@ public class FileDataStore implements DataStore {
 
     private String booksText() {
         StringBuilder text = new StringBuilder(TextRecord.join("id", "title", "author", "isbn", "category",
-<<<<<<< HEAD
-                "totalCopies", "availableCopies", "reservations", "releaseDate")).append('\n');
-=======
                 "totalCopies", "availableCopies", "reservations", "releaseDate",
                 "synopsis", "publisher", "language", "pages", "addedAt", "cover")).append('\n');
->>>>>>> a821a9f (90% changes)
         for (Book book : books.findAll()) {
             StringBuilder queue = new StringBuilder();
             for (String studentId : book.getReservations()) {
@@ -93,13 +89,9 @@ public class FileDataStore implements DataStore {
             text.append(TextRecord.join(book.getId(), book.getTitle(), book.getAuthor(), book.getIsbn(),
                     book.getCategory(), String.valueOf(book.getTotalCopies()),
                     String.valueOf(book.getAvailableCopies()), queue.toString(),
-<<<<<<< HEAD
-                    book.getReleaseDate() == null ? "" : book.getReleaseDate().toString())).append('\n');
-=======
                     book.getReleaseDate() == null ? "" : book.getReleaseDate().toString(),
                     book.getSynopsis(), book.getPublisher(), book.getLanguage(), book.getPages(),
                     book.getAddedAt() == null ? "" : book.getAddedAt().toString(), book.getCoverPath())).append('\n');
->>>>>>> a821a9f (90% changes)
         }
         return text.toString();
     }
@@ -171,8 +163,6 @@ public class FileDataStore implements DataStore {
                     book.getReservations().enqueue(studentId);
                 }
             }
-<<<<<<< HEAD
-=======
             if (f.length > 13) {
                 book.setMoreDetails(f[9], f[10], f[11], f[12]);
                 if (!f[13].isBlank()) {
@@ -182,7 +172,6 @@ public class FileDataStore implements DataStore {
             if (f.length > 14) {
                 book.setCoverPath(f[14]);
             }
->>>>>>> a821a9f (90% changes)
             books.save(book);
         }
     }

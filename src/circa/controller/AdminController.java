@@ -47,8 +47,6 @@ public class AdminController {
         }
     }
 
-<<<<<<< HEAD
-=======
     public Book findBook(String id) {
         return bookService.findById(id);
     }
@@ -66,7 +64,6 @@ public class AdminController {
         }
     }
 
->>>>>>> a821a9f (90% changes)
     public Result<Void> deleteBook(String id) {
         try {
             bookService.deleteBook(id);

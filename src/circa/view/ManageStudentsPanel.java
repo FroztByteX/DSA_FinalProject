@@ -12,22 +12,15 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-<<<<<<< HEAD
-import javax.swing.SwingUtilities;
-=======
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
->>>>>>> a821a9f (90% changes)
 import javax.swing.table.DefaultTableModel;
 
 public class ManageStudentsPanel extends RefreshablePanel {
     private final AdminController controller;
-<<<<<<< HEAD
-=======
     private final JTextField searchField = new JTextField();
->>>>>>> a821a9f (90% changes)
     private final DefaultTableModel model = Widgets.readOnlyModel("Student ID", "Name", "Active Loans");
     private final JTable table = new JTable(model);
     private Student[] rows = new Student[0];
@@ -45,12 +38,6 @@ public class ManageStudentsPanel extends RefreshablePanel {
         actions.add(resetButton);
         actions.add(removeButton);
 
-<<<<<<< HEAD
-        add(new JLabel("Manage Students / Users"), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(actions, BorderLayout.SOUTH);
-
-=======
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.add(searchField, BorderLayout.CENTER);
         JPanel north = new JPanel(new BorderLayout(5, 10));
@@ -77,7 +64,6 @@ public class ManageStudentsPanel extends RefreshablePanel {
                 refresh();
             }
         });
->>>>>>> a821a9f (90% changes)
         addButton.addActionListener(e -> addStudent());
         resetButton.addActionListener(e -> resetPassword());
         removeButton.addActionListener(e -> removeStudent());
@@ -123,11 +109,6 @@ public class ManageStudentsPanel extends RefreshablePanel {
         refresh();
     }
 
-<<<<<<< HEAD
-    @Override
-    public void refresh() {
-        rows = controller.students();
-=======
     private boolean matches(Student student, String key) {
         return student.getId().toLowerCase().contains(key)
                 || student.getName().toLowerCase().contains(key);
@@ -145,7 +126,6 @@ public class ManageStudentsPanel extends RefreshablePanel {
             }
         }
         rows = java.util.Arrays.copyOf(filtered, count);
->>>>>>> a821a9f (90% changes)
         model.setRowCount(0);
         for (Student student : rows) {
             model.addRow(new Object[]{student.getId(), student.getName(), controller.activeLoanCount(student)});

@@ -119,13 +119,9 @@ public class BookService {
         if (books.findById(id) != null) {
             throw new LibraryException("A book with ID " + id.trim().toUpperCase() + " already exists.");
         }
-<<<<<<< HEAD
-        books.save(new Book(id, title, author, isbn, category, copies, releaseDate));
-=======
         Book book = new Book(id, title, author, isbn, category, copies, releaseDate);
         book.setAddedAt(java.time.LocalDateTime.now());
         books.save(book);
->>>>>>> a821a9f (90% changes)
         store.save();
     }
 
@@ -146,8 +142,6 @@ public class BookService {
         store.save();
     }
 
-<<<<<<< HEAD
-=======
     public void setMoreDetails(String id, String synopsis, String publisher, String language, String pages) {
         books.findById(id).setMoreDetails(synopsis, publisher, language, pages);
         store.save();
@@ -173,7 +167,6 @@ public class BookService {
         store.save();
     }
 
->>>>>>> a821a9f (90% changes)
     public void deleteBook(String id) throws LibraryException {
         Book book = books.findById(id);
         if (book == null) {

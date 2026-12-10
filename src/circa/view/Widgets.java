@@ -73,11 +73,6 @@ public final class Widgets {
         label.setMaximumSize(size);
     }
 
-<<<<<<< HEAD
-    public static JLabel imagePlaceholder(int width, int height) {
-        JLabel label = new JLabel("[ image ]", SwingConstants.CENTER);
-        label.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-=======
     /** The book picture scaled to fit, or a placeholder if there is none. */
     public static JLabel cover(String path, int width, int height) {
         ImageIcon icon = path.isEmpty() ? null : new ImageIcon(path);
@@ -98,7 +93,6 @@ public final class Widgets {
         label.setBackground(new Color(0xE6ECF8));
         label.setForeground(new Color(0x5B6785));
         label.setBorder(BorderFactory.createDashedBorder(new Color(0x9AA8C7), 4, 3));
->>>>>>> a821a9f (90% changes)
         fixSize(label, width, height);
         return label;
     }

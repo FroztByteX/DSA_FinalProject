@@ -9,13 +9,9 @@ public class Main {
                 JOptionPane.showMessageDialog(null,
                         error.getMessage() == null ? error.toString() : error.getMessage(),
                         "CIRCA", JOptionPane.ERROR_MESSAGE)));
-<<<<<<< HEAD
-        SwingUtilities.invokeLater(() -> new AppContext().start());
-=======
         SwingUtilities.invokeLater(() -> {
             circa.view.Theme.install();
             new AppContext().start();
         });
->>>>>>> a821a9f (90% changes)
     }
 }
