@@ -51,9 +51,17 @@ public class ManageBooksPanel extends RefreshablePanel {
         north.add(toolbar, BorderLayout.CENTER);
         north.add(releaseFilter, BorderLayout.SOUTH);
 
+<<<<<<< HEAD
         JButton editButton = new JButton("Edit");
         JButton deleteButton = new JButton("Delete");
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+=======
+        JButton trackButton = new JButton("Track Book");
+        JButton editButton = new JButton("Edit");
+        JButton deleteButton = new JButton("Delete");
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        actions.add(trackButton);
+>>>>>>> a821a9f (90% changes)
         actions.add(editButton);
         actions.add(deleteButton);
 
@@ -65,6 +73,15 @@ public class ManageBooksPanel extends RefreshablePanel {
         searchField.addActionListener(e -> refresh());
         sortBox.addActionListener(e -> refresh());
         addButton.addActionListener(e -> addBook());
+<<<<<<< HEAD
+=======
+        trackButton.addActionListener(e -> {
+            Book book = selectedBook();
+            if (book != null) {
+                track(book.getId());
+            }
+        });
+>>>>>>> a821a9f (90% changes)
         editButton.addActionListener(e -> editBook());
         deleteButton.addActionListener(e -> deleteBook());
     }
@@ -118,8 +135,30 @@ public class ManageBooksPanel extends RefreshablePanel {
                         dialog.getIsbn(), dialog.getCategory(), copies, releaseDate)
                 : controller.updateBook(dialog.getBookId(), dialog.getBookTitle(), dialog.getAuthor(),
                         dialog.getIsbn(), dialog.getCategory(), copies, releaseDate);
+<<<<<<< HEAD
         Messages.show(this, result);
         refresh();
+=======
+        if (result.isSuccess()) {
+            controller.setMoreDetails(dialog.getBookId(), dialog.getSynopsis(), dialog.getPublisher(),
+                    dialog.getLanguage(), dialog.getPages());
+            if (dialog.getChosenCover() != null) {
+                Result<Void> cover = controller.setCover(dialog.getBookId(), dialog.getChosenCover());
+                if (!cover.isSuccess()) {
+                    Messages.show(this, cover);
+                }
+            }
+        }
+        Messages.show(this, result);
+        refresh();
+        if (result.isSuccess() && isNew) {
+            track(dialog.getBookId());
+        }
+    }
+
+    private void track(String bookId) {
+        new BookTrackerDialog(SwingUtilities.getWindowAncestor(this), controller, bookId).setVisible(true);
+>>>>>>> a821a9f (90% changes)
     }
 
     private void deleteBook() {

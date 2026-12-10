@@ -47,6 +47,26 @@ public class AdminController {
         }
     }
 
+<<<<<<< HEAD
+=======
+    public Book findBook(String id) {
+        return bookService.findById(id);
+    }
+
+    public void setMoreDetails(String id, String synopsis, String publisher, String language, String pages) {
+        bookService.setMoreDetails(id, synopsis, publisher, language, pages);
+    }
+
+    public Result<Void> setCover(String id, java.io.File picture) {
+        try {
+            bookService.setCover(id, picture);
+            return Result.ok("Picture saved.", null);
+        } catch (LibraryException e) {
+            return Result.fail(e.getMessage());
+        }
+    }
+
+>>>>>>> a821a9f (90% changes)
     public Result<Void> deleteBook(String id) {
         try {
             bookService.deleteBook(id);

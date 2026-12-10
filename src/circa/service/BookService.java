@@ -119,7 +119,13 @@ public class BookService {
         if (books.findById(id) != null) {
             throw new LibraryException("A book with ID " + id.trim().toUpperCase() + " already exists.");
         }
+<<<<<<< HEAD
         books.save(new Book(id, title, author, isbn, category, copies, releaseDate));
+=======
+        Book book = new Book(id, title, author, isbn, category, copies, releaseDate);
+        book.setAddedAt(java.time.LocalDateTime.now());
+        books.save(book);
+>>>>>>> a821a9f (90% changes)
         store.save();
     }
 
@@ -140,6 +146,34 @@ public class BookService {
         store.save();
     }
 
+<<<<<<< HEAD
+=======
+    public void setMoreDetails(String id, String synopsis, String publisher, String language, String pages) {
+        books.findById(id).setMoreDetails(synopsis, publisher, language, pages);
+        store.save();
+    }
+
+    /** Copies the picture into data/covers so it still shows if the original file is moved. */
+    public void setCover(String id, java.io.File picture) throws LibraryException {
+        Book book = books.findById(id);
+        String name = picture.getName();
+        String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase();
+        try {
+            if (javax.imageio.ImageIO.read(picture) == null) {
+                throw new LibraryException("That file is not a picture. Choose a PNG, JPG or GIF.");
+            }
+            java.nio.file.Path folder = java.nio.file.Paths.get("data", "covers");
+            java.nio.file.Files.createDirectories(folder);
+            java.nio.file.Path copy = folder.resolve(System.nanoTime() + "." + extension);
+            java.nio.file.Files.copy(picture.toPath(), copy);
+            book.setCoverPath("data/covers/" + copy.getFileName());
+        } catch (java.io.IOException e) {
+            throw new LibraryException("Could not save the picture: " + e.getMessage());
+        }
+        store.save();
+    }
+
+>>>>>>> a821a9f (90% changes)
     public void deleteBook(String id) throws LibraryException {
         Book book = books.findById(id);
         if (book == null) {

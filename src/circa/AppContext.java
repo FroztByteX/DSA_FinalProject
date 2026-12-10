@@ -74,6 +74,10 @@ public class AppContext {
         authController = new AuthController(userService);
         studentController = new StudentController(bookService, borrowingService);
         adminController = new AdminController(bookService, borrowingService, userService);
+<<<<<<< HEAD
+=======
+        SampleBooks.addOnce(adminController);
+>>>>>>> a821a9f (90% changes)
     }
 
     /**

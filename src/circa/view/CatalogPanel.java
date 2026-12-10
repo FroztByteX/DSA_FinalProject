@@ -105,7 +105,11 @@ public class CatalogPanel extends RefreshablePanel {
             int index = start + i;
             if (index < results.length) {
                 Book book = results[index];
+<<<<<<< HEAD
                 cardGrid.add(new CatalogCardPanel(book, e -> showDetails(book), e -> borrow(book)));
+=======
+                cardGrid.add(new CatalogCardPanel(book, e -> BookCardPanel.showDetails(this, book), e -> borrow(book)));
+>>>>>>> a821a9f (90% changes)
             } else {
                 cardGrid.add(new JPanel());
             }
@@ -141,6 +145,7 @@ public class CatalogPanel extends RefreshablePanel {
         renderPage();
     }
 
+<<<<<<< HEAD
     private void showDetails(Book book) {
         Messages.info(this, "Book ID: " + book.getId()
                 + "\nTitle: " + book.getTitle()
@@ -152,6 +157,8 @@ public class CatalogPanel extends RefreshablePanel {
                 + "\nStudents in reservation queue: " + book.getReservations().size());
     }
 
+=======
+>>>>>>> a821a9f (90% changes)
     private boolean holdsBook(Book book) {
         for (BorrowRecord record : controller.activeLoans(student)) {
             if (record.getBook() == book) {

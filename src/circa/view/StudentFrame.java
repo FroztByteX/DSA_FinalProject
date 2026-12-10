@@ -2,6 +2,7 @@ package circa.view;
 
 import circa.controller.StudentController;
 import circa.model.Student;
+<<<<<<< HEAD
 import circa.structures.MyHashTable;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -10,12 +11,17 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 
 public class StudentFrame extends BaseFrame implements Navigator {
+=======
+
+public class StudentFrame extends BaseFrame {
+>>>>>>> a821a9f (90% changes)
     public static final String DASHBOARD = "Dashboard";
     public static final String CATALOG = "Book Catalog";
     public static final String BORROW = "Borrow Books";
     public static final String MY_BORROWED = "My Borrowed Books";
     public static final String HISTORY = "Transaction History";
 
+<<<<<<< HEAD
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final MyHashTable<String, RefreshablePanel> screens = new MyHashTable<>();
@@ -24,10 +30,17 @@ public class StudentFrame extends BaseFrame implements Navigator {
         super("CIRCA: LIBRARY RESERVATION AND BORROWING SYSTEM", student, 1050, 650, onLogout);
 
         register(DASHBOARD, new DashboardPanel(student, controller, this));
+=======
+    public StudentFrame(Student student, StudentController controller, Runnable onLogout) {
+        super("Student", student, 1200, 680, onLogout);
+
+        register(DASHBOARD, new DashboardPanel(student, controller));
+>>>>>>> a821a9f (90% changes)
         register(CATALOG, new CatalogPanel(student, controller));
         register(BORROW, new BorrowBooksPanel(student, controller));
         register(MY_BORROWED, new MyBorrowedPanel(student, controller));
         register(HISTORY, new TransactionHistoryPanel(student, controller));
+<<<<<<< HEAD
 
         JPanel navLeft = new JPanel(new FlowLayout(FlowLayout.LEFT));
         String[] names = {DASHBOARD, CATALOG, BORROW, MY_BORROWED, HISTORY};
@@ -61,4 +74,8 @@ public class StudentFrame extends BaseFrame implements Navigator {
         panel.refresh();
         cards.show(content, screenName);
     }
+=======
+        navigateTo(DASHBOARD);
+    }
+>>>>>>> a821a9f (90% changes)
 }

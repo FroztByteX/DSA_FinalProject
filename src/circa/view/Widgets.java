@@ -73,9 +73,32 @@ public final class Widgets {
         label.setMaximumSize(size);
     }
 
+<<<<<<< HEAD
     public static JLabel imagePlaceholder(int width, int height) {
         JLabel label = new JLabel("[ image ]", SwingConstants.CENTER);
         label.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+=======
+    /** The book picture scaled to fit, or a placeholder if there is none. */
+    public static JLabel cover(String path, int width, int height) {
+        ImageIcon icon = path.isEmpty() ? null : new ImageIcon(path);
+        if (icon == null || icon.getIconWidth() <= 0) {
+            return imagePlaceholder(width, height);
+        }
+        double scale = Math.min((double) width / icon.getIconWidth(), (double) height / icon.getIconHeight());
+        Image scaled = icon.getImage().getScaledInstance(Math.max(1, (int) (icon.getIconWidth() * scale)),
+                Math.max(1, (int) (icon.getIconHeight() * scale)), Image.SCALE_SMOOTH);
+        JLabel label = new JLabel(new ImageIcon(scaled), SwingConstants.CENTER);
+        fixSize(label, width, height);
+        return label;
+    }
+
+    public static JLabel imagePlaceholder(int width, int height) {
+        JLabel label = new JLabel("No picture yet", SwingConstants.CENTER);
+        label.setOpaque(true);
+        label.setBackground(new Color(0xE6ECF8));
+        label.setForeground(new Color(0x5B6785));
+        label.setBorder(BorderFactory.createDashedBorder(new Color(0x9AA8C7), 4, 3));
+>>>>>>> a821a9f (90% changes)
         fixSize(label, width, height);
         return label;
     }

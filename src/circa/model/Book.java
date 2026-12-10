@@ -2,6 +2,10 @@ package circa.model;
 
 import circa.structures.MyQueue;
 import java.time.LocalDate;
+<<<<<<< HEAD
+=======
+import java.time.LocalDateTime;
+>>>>>>> a821a9f (90% changes)
 
 public class Book {
     private final String id;
@@ -12,6 +16,15 @@ public class Book {
     private LocalDate releaseDate;
     private int totalCopies;
     private int availableCopies;
+<<<<<<< HEAD
+=======
+    private String synopsis = "";
+    private String publisher = "";
+    private String language = "";
+    private String pages = "";
+    private LocalDateTime addedAt;
+    private String coverPath = "";
+>>>>>>> a821a9f (90% changes)
     private final MyQueue<String> reservations = new MyQueue<>();
 
     public Book(String id, String title, String author, String isbn, String category, int totalCopies) {
@@ -30,6 +43,48 @@ public class Book {
         this.availableCopies = totalCopies;
     }
 
+<<<<<<< HEAD
+=======
+    public String getSynopsis() {
+        return synopsis;
+    }
+
+    public String getPublisher() {
+        return publisher;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public String getPages() {
+        return pages;
+    }
+
+    public String getCoverPath() {
+        return coverPath;
+    }
+
+    public void setCoverPath(String coverPath) {
+        this.coverPath = coverPath;
+    }
+
+    public LocalDateTime getAddedAt() {
+        return addedAt;
+    }
+
+    public void setAddedAt(LocalDateTime addedAt) {
+        this.addedAt = addedAt;
+    }
+
+    public void setMoreDetails(String synopsis, String publisher, String language, String pages) {
+        this.synopsis = synopsis.trim();
+        this.publisher = publisher.trim();
+        this.language = language.trim();
+        this.pages = pages.trim();
+    }
+
+>>>>>>> a821a9f (90% changes)
     public String getId() {
         return id;
     }
