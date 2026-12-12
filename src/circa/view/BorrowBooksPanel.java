@@ -2,9 +2,11 @@ package circa.view;
 
 import circa.controller.StudentController;
 import circa.model.Book;
+import circa.model.BorrowRequest;
 import circa.model.Student;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -20,7 +22,11 @@ public class BorrowBooksPanel extends RefreshablePanel {
     private final JTextField bookIdField = new JTextField(12);
     private final DefaultTableModel model = Widgets.readOnlyModel("Book ID", "Title", "Queue Position");
     private final JTable table = new JTable(model);
+    private final DefaultTableModel requestModel = Widgets.readOnlyModel(
+            "Request ID", "Book", "Request Date", "Status", "Decision Date", "Librarian's Note");
+    private final JTable requestTable = new JTable(requestModel);
     private Book[] rows = new Book[0];
+    private BorrowRequest[] requestRows = new BorrowRequest[0];
 
     public BorrowBooksPanel(Student student, StudentController controller) {
         this.student = student;
@@ -28,10 +34,10 @@ public class BorrowBooksPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JButton borrow = new JButton("Borrow");
+        JButton borrow = new JButton("Request to Borrow");
         JButton reserve = new JButton("Reserve");
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.setBorder(BorderFactory.createTitledBorder("Borrow or Reserve a Book"));
+        top.setBorder(BorderFactory.createTitledBorder("Request to Borrow or Reserve a Book"));
         top.add(new JLabel("Book ID:"));
         top.add(bookIdField);
         top.add(borrow);
@@ -40,17 +46,36 @@ public class BorrowBooksPanel extends RefreshablePanel {
                 + controller.loanDays() + "-day loans, " + controller.maxReservations()
                 + " reservations, no borrowing while a book is overdue."));
 
-        JButton cancel = new JButton("Cancel Selected Request");
+        JButton cancelRequest = new JButton("Cancel Selected Borrow Request");
+        JPanel requests = new JPanel(new BorderLayout());
+        requests.setBorder(BorderFactory.createTitledBorder("My Borrow Requests (sent to the librarian)"));
+        requests.add(new JScrollPane(requestTable), BorderLayout.CENTER);
+        requests.add(cancelRequest, BorderLayout.SOUTH);
+
+        JButton cancel = new JButton("Cancel Selected Reservation");
         JPanel pending = new JPanel(new BorderLayout());
-        pending.setBorder(BorderFactory.createTitledBorder("My Pending Borrow Requests"));
+        pending.setBorder(BorderFactory.createTitledBorder("My Reservations (waiting for a copy)"));
         pending.add(new JScrollPane(table), BorderLayout.CENTER);
         pending.add(cancel, BorderLayout.SOUTH);
 
+        JPanel tables = new JPanel(new GridLayout(0, 1, 10, 10));
+        tables.add(requests);
+        tables.add(pending);
+
         add(top, BorderLayout.NORTH);
-        add(pending, BorderLayout.CENTER);
+        add(tables, BorderLayout.CENTER);
 
         borrow.addActionListener(e -> {
-            Messages.show(this, controller.borrow(student, bookIdField.getText()));
+            requestBorrow();
+            refresh();
+        });
+        cancelRequest.addActionListener(e -> {
+            int row = requestTable.getSelectedRow();
+            if (row < 0) {
+                Messages.info(this, "Select a borrow request first.");
+                return;
+            }
+            Messages.show(this, controller.cancelBorrowRequest(student, requestRows[row].getId()));
             refresh();
         });
         reserve.addActionListener(e -> {
@@ -60,7 +85,7 @@ public class BorrowBooksPanel extends RefreshablePanel {
         cancel.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row < 0) {
-                Messages.info(this, "Select a request first.");
+                Messages.info(this, "Select a reservation first.");
                 return;
             }
             Messages.show(this, controller.cancelReservation(student, rows[row].getId()));
@@ -68,8 +93,24 @@ public class BorrowBooksPanel extends RefreshablePanel {
         });
     }
 
+    private void requestBorrow() {
+        String problem = controller.borrowRequestProblem(student, bookIdField.getText());
+        if (problem != null) {
+            Messages.info(this, problem);
+            return;
+        }
+        BorrowRequestDialog.open(this, student, controller, controller.findBook(bookIdField.getText()));
+    }
+
     @Override
     public void refresh() {
+        requestRows = controller.myBorrowRequests(student);
+        requestModel.setRowCount(0);
+        for (BorrowRequest request : requestRows) {
+            requestModel.addRow(new Object[]{request.getId(), request.getBook().getTitle(),
+                    Formats.date(request.getRequestDate()), request.getStatus(),
+                    Formats.date(request.getDecisionDate()), request.getDecisionNote()});
+        }
         rows = controller.pendingReservations(student);
         model.setRowCount(0);
         for (Book book : rows) {

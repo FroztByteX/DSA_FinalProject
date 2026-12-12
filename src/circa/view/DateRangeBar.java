@@ -6,7 +6,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/** "From / to" filter using calendar pickers. The filter applies as soon as a date is picked. */
+  
 public class DateRangeBar extends JPanel {
     private final DatePicker fromPicker = new DatePicker(this::changed);
     private final DatePicker toPicker = new DatePicker(this::changed);
@@ -38,7 +38,7 @@ public class DateRangeBar extends JPanel {
     }
 
     private void changed() {
-        // Keeps "from" from ever being later than "to".
+        
         fromPicker.setLimits(null, toPicker.getDate());
         toPicker.setLimits(fromPicker.getDate(), null);
         onChange.run();

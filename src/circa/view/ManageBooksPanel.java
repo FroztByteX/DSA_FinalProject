@@ -28,6 +28,7 @@ public class ManageBooksPanel extends RefreshablePanel {
             Widgets.readOnlyModel("Book ID", "Title", "Author", "Category", "Release Date", "Copies", "Status");
     private final JTable table = new JTable(model);
     private final DateRangeBar releaseFilter = new DateRangeBar("Release date", this::refresh);
+    private final PerformanceLabel performance = new PerformanceLabel();
     private Book[] rows = new Book[0];
 
     public ManageBooksPanel(AdminController controller) {
@@ -58,6 +59,8 @@ public class ManageBooksPanel extends RefreshablePanel {
         actions.add(trackButton);
         actions.add(editButton);
         actions.add(deleteButton);
+        actions.add(javax.swing.Box.createHorizontalStrut(20));
+        actions.add(performance);
 
         add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -160,6 +163,7 @@ public class ManageBooksPanel extends RefreshablePanel {
     public void refresh() {
         rows = controller.searchInventory(searchField.getText(), (BookSort) sortBox.getSelectedItem(),
                 releaseFilter.getFrom(), releaseFilter.getTo());
+        performance.showStats(controller.lastRun());
         model.setRowCount(0);
         for (Book book : rows) {
             model.addRow(new Object[]{book.getId(), book.getTitle(), book.getAuthor(), book.getCategory(),

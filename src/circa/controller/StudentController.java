@@ -2,8 +2,12 @@ package circa.controller;
 
 import circa.model.Book;
 import circa.model.BorrowRecord;
+import circa.model.BorrowRequest;
 import circa.model.Student;
 import circa.model.Transaction;
+import circa.performance.OperationComplexity;
+import circa.performance.PerformanceTracker;
+import circa.performance.RunStats;
 import circa.service.BookService;
 import circa.service.BookSort;
 import circa.service.BorrowingService;
@@ -14,6 +18,7 @@ import java.time.LocalDate;
 public class StudentController {
     private final BookService bookService;
     private final BorrowingService borrowingService;
+    private final PerformanceTracker tracker = new PerformanceTracker();
 
     public StudentController(BookService bookService, BorrowingService borrowingService) {
         this.bookService = bookService;
@@ -22,7 +27,13 @@ public class StudentController {
 
     public Book[] searchBooks(String keyword, String category, BookSort sort, LocalDate releasedFrom,
                               LocalDate releasedTo) {
-        return bookService.search(keyword, category, sort, releasedFrom, releasedTo);
+        return tracker.measure("Book search", OperationComplexity.BOOK_SEARCH,
+                () -> bookService.search(keyword, category, sort, releasedFrom, releasedTo), found -> found.length);
+    }
+
+      
+    public RunStats lastRun() {
+        return tracker.last();
     }
 
     public String[] categories() {
@@ -57,7 +68,7 @@ public class StudentController {
         return borrowingService.dueTodayOf(student.getId());
     }
 
-    /** Why this student cannot borrow right now (overdue books or loan limit), or null if they can. */
+      
     public String borrowRestriction(Student student) {
         return borrowingService.borrowRestriction(student.getId());
     }
@@ -70,19 +81,48 @@ public class StudentController {
         return BorrowingService.MAX_RESERVATIONS;
     }
 
+    public int maxPurposeLength() {
+        return BorrowingService.MAX_PURPOSE_LENGTH;
+    }
+
     public int loanDays() {
         return BorrowingService.LOAN_DAYS;
     }
 
+      
     public int pendingRequestCount(Student student) {
-        return borrowingService.countPendingReservations(student.getId());
+        return borrowingService.countPendingRequests(student.getId());
     }
 
-    public Result<BorrowRecord> borrow(Student student, String bookId) {
+      
+    public String borrowRequestProblem(Student student, String bookId) {
         try {
-            BorrowRecord record = borrowingService.borrow(student.getId(), bookId);
-            return Result.ok("Borrowed \"" + record.getBook().getTitle() + "\". Due on "
-                    + record.getDueDate() + ".", record);
+            borrowingService.checkBorrowRequest(student.getId(), bookId);
+            return null;
+        } catch (LibraryException e) {
+            return e.getMessage();
+        }
+    }
+
+      
+    public Result<BorrowRequest> submitBorrowRequest(Student student, String bookId, String purpose) {
+        try {
+            BorrowRequest request = borrowingService.submitBorrowRequest(student.getId(), bookId, purpose);
+            return Result.ok("Request #" + request.getId() + " for \"" + request.getBook().getTitle()
+                    + "\" was sent to the librarian. You can follow its status in Borrow Books.", request);
+        } catch (LibraryException e) {
+            return Result.fail(e.getMessage());
+        }
+    }
+
+    public BorrowRequest[] myBorrowRequests(Student student) {
+        return borrowingService.requestsOf(student.getId());
+    }
+
+    public Result<Void> cancelBorrowRequest(Student student, int requestId) {
+        try {
+            borrowingService.cancelBorrowRequest(student.getId(), requestId);
+            return Result.ok("Borrow request cancelled.", null);
         } catch (LibraryException e) {
             return Result.fail(e.getMessage());
         }
@@ -132,7 +172,8 @@ public class StudentController {
     }
 
     public Transaction[] transactions(Student student, TransactionSort sort) {
-        return borrowingService.transactionsOf(student, sort);
+        return tracker.measure("Transaction sort", OperationComplexity.TRANSACTION_SORT, () -> borrowingService.transactionsOf(student, sort),
+                found -> found.length);
     }
 
     public void resetHistoryCursor(Student student) {

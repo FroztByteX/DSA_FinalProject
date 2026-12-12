@@ -1,0 +1,1 @@
+id,title,author,isbn,category,totalCopies,availableCopies,reservations,releaseDate

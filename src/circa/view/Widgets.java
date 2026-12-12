@@ -15,14 +15,25 @@ import javax.swing.table.DefaultTableModel;
 public final class Widgets {
     private static final String[] LOGO_FOLDERS = {"images", "../images", "CIRCA/images"};
     private static final String[] LOGO_NAMES = {"logo.png", "logo.jpg", "logo.jpeg"};
+    private static final String[] DARK_LOGO_NAMES = {"logo_dark.png", "CIRCA_Logo_Dark.png"};
     private static boolean warned;
 
     private Widgets() {
     }
 
     private static ImageIcon loadLogo() {
+        if (Theme.isDark()) {
+            ImageIcon dark = loadLogo(DARK_LOGO_NAMES);
+            if (dark != null) {
+                return dark;
+            }
+        }
+        return loadLogo(LOGO_NAMES);
+    }
+
+    private static ImageIcon loadLogo(String[] names) {
         for (String folder : LOGO_FOLDERS) {
-            for (String name : LOGO_NAMES) {
+            for (String name : names) {
                 Path file = Paths.get(folder, name);
                 if (Files.isRegularFile(file)) {
                     ImageIcon icon = new ImageIcon(file.toString());
@@ -32,7 +43,7 @@ public final class Widgets {
                 }
             }
         }
-        for (String name : LOGO_NAMES) {
+        for (String name : names) {
             java.net.URL url = Widgets.class.getResource("/images/" + name);
             if (url != null) {
                 ImageIcon icon = new ImageIcon(url);
@@ -42,6 +53,38 @@ public final class Widgets {
             }
         }
         return null;
+    }
+
+    private static final class LogoLabel extends JLabel implements Themed {
+        private final int width;
+        private final int height;
+
+        private LogoLabel(int width, int height) {
+            super("", SwingConstants.CENTER);
+            this.width = width;
+            this.height = height;
+            fixSize(this, width, height);
+            applyTheme();
+        }
+
+        @Override
+        public void applyTheme() {
+            ImageIcon icon = loadLogo();
+            if (icon == null) {
+                setIcon(null);
+                setText("[ logo ]");
+                return;
+            }
+            setText("");
+            setIcon(scaledIcon(icon, width, height));
+        }
+    }
+
+    private static ImageIcon scaledIcon(ImageIcon icon, int width, int height) {
+        double scale = Math.min((double) width / icon.getIconWidth(), (double) height / icon.getIconHeight());
+        int scaledWidth = Math.max(1, (int) (icon.getIconWidth() * scale));
+        int scaledHeight = Math.max(1, (int) (icon.getIconHeight() * scale));
+        return new ImageIcon(icon.getImage().getScaledInstance(scaledWidth, scaledHeight, Image.SCALE_SMOOTH));
     }
 
     public static JLabel logo(int width, int height) {
@@ -57,13 +100,7 @@ public final class Widgets {
             placeholder.setToolTipText("Save your logo as: " + expected);
             return placeholder;
         }
-        double scale = Math.min((double) width / icon.getIconWidth(), (double) height / icon.getIconHeight());
-        int scaledWidth = Math.max(1, (int) (icon.getIconWidth() * scale));
-        int scaledHeight = Math.max(1, (int) (icon.getIconHeight() * scale));
-        Image scaled = icon.getImage().getScaledInstance(scaledWidth, scaledHeight, Image.SCALE_SMOOTH);
-        JLabel label = new JLabel(new ImageIcon(scaled), SwingConstants.CENTER);
-        fixSize(label, width, height);
-        return label;
+        return new LogoLabel(width, height);
     }
 
     private static void fixSize(JLabel label, int width, int height) {
@@ -73,7 +110,7 @@ public final class Widgets {
         label.setMaximumSize(size);
     }
 
-    /** The book picture scaled to fit, or a placeholder if there is none. */
+      
     public static JLabel cover(String path, int width, int height) {
         ImageIcon icon = path.isEmpty() ? null : new ImageIcon(path);
         if (icon == null || icon.getIconWidth() <= 0) {
@@ -87,12 +124,24 @@ public final class Widgets {
         return label;
     }
 
+    private static final class PlaceholderLabel extends JLabel implements Themed {
+        private PlaceholderLabel() {
+            super("No picture yet", SwingConstants.CENTER);
+            setOpaque(true);
+            applyTheme();
+        }
+
+        @Override
+        public void applyTheme() {
+            boolean dark = Theme.isDark();
+            setBackground(dark ? new Color(0x262F45) : new Color(0xE6ECF8));
+            setForeground(dark ? new Color(0xA9B4D0) : new Color(0x5B6785));
+            setBorder(BorderFactory.createDashedBorder(dark ? new Color(0x5C6B90) : new Color(0x9AA8C7), 4, 3));
+        }
+    }
+
     public static JLabel imagePlaceholder(int width, int height) {
-        JLabel label = new JLabel("No picture yet", SwingConstants.CENTER);
-        label.setOpaque(true);
-        label.setBackground(new Color(0xE6ECF8));
-        label.setForeground(new Color(0x5B6785));
-        label.setBorder(BorderFactory.createDashedBorder(new Color(0x9AA8C7), 4, 3));
+        JLabel label = new PlaceholderLabel();
         fixSize(label, width, height);
         return label;
     }

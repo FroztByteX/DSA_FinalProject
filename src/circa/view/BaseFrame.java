@@ -6,9 +6,12 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
@@ -23,20 +26,22 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 
-/** Window with a sidebar menu on the left and the selected screen on the right. */
-public abstract class BaseFrame extends JFrame implements Navigator {
-    private static final Color SIDEBAR = new Color(0x1F2A44);
+  
+public abstract class BaseFrame extends JFrame implements Navigator, Themed {
     private static final Color SELECTED = new Color(0xFFD95A);
     private static final Color TEXT = Color.WHITE;
     private static final Color BORDER = new Color(0x7F8BAA);
     private static final int SIDEBAR_WIDTH = 230;
+    private static final int SIDEBAR_MAX_WIDTH = 320;
 
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final JPanel menu = new JPanel();
+    private final JPanel sidebar = new JPanel(new BorderLayout());
     private final MyHashTable<String, RefreshablePanel> screens = new MyHashTable<>();
     private final MyHashTable<String, JButton> menuButtons = new MyHashTable<>();
     private final Runnable onLogout;
+    private final JButton themeButton = menuButton("");
     private JButton selected;
 
     protected BaseFrame(String roleName, Person user, int width, int height, Runnable onLogout) {
@@ -49,6 +54,7 @@ public abstract class BaseFrame extends JFrame implements Navigator {
                 logout();
             }
         });
+        setMinimumSize(new Dimension(960, 620));
         setSize(width, height);
         setLocationRelativeTo(null);
 
@@ -67,12 +73,16 @@ public abstract class BaseFrame extends JFrame implements Navigator {
 
         JButton logout = menuButton("Logout");
         logout.addActionListener(e -> logout());
+        themeButton.setHorizontalAlignment(SwingConstants.CENTER);
+        ThemeIcon.apply(themeButton);
+        themeButton.addActionListener(e -> toggleTheme());
         JPanel bottom = column();
+        bottom.add(themeButton);
+        bottom.add(Box.createVerticalStrut(8));
         bottom.add(logout);
         bottom.setBorder(BorderFactory.createEmptyBorder(0, 12, 12, 12));
 
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(SIDEBAR);
+        sidebar.setBackground(Theme.sidebar());
         sidebar.setPreferredSize(new Dimension(SIDEBAR_WIDTH, 0));
         sidebar.add(brand, BorderLayout.NORTH);
         sidebar.add(menu, BorderLayout.CENTER);
@@ -81,6 +91,45 @@ public abstract class BaseFrame extends JFrame implements Navigator {
         content.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                fitSidebar();
+            }
+        });
+    }
+
+    private void toggleTheme() {
+        Theme.setDark(!Theme.isDark());
+        Theme.apply(this);
+    }
+
+    @Override
+    public void applyTheme() {
+        sidebar.setBackground(Theme.sidebar());
+        ThemeIcon.apply(themeButton);
+        restyleButtons(sidebar);
+    }
+
+    private void restyleButtons(Container parent) {
+        for (Component child : parent.getComponents()) {
+            if (child instanceof JButton) {
+                boolean isSelected = child == selected;
+                child.setBackground(isSelected ? SELECTED : Theme.sidebar());
+                child.setForeground(isSelected ? Theme.sidebar() : TEXT);
+            } else if (child instanceof Container) {
+                restyleButtons((Container) child);
+            }
+        }
+    }
+
+    private void fitSidebar() {
+        int target = Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_WIDTH, getWidth() / 6));
+        if (sidebar.getPreferredSize().width != target) {
+            sidebar.setPreferredSize(new Dimension(target, 0));
+            sidebar.revalidate();
+        }
     }
 
     private static JPanel column() {
@@ -108,7 +157,7 @@ public abstract class BaseFrame extends JFrame implements Navigator {
         button.setAlignmentX(Component.LEFT_ALIGNMENT);
         button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         button.setBorder(menuBorder(BORDER));
-        // The border turns white while the item has keyboard focus.
+        
         button.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent e) {
@@ -124,7 +173,7 @@ public abstract class BaseFrame extends JFrame implements Navigator {
         button.setOpaque(true);
         button.setFocusPainted(false);
         button.setBorderPainted(true);
-        button.setBackground(SIDEBAR);
+        button.setBackground(Theme.sidebar());
         button.setForeground(TEXT);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
@@ -136,7 +185,7 @@ public abstract class BaseFrame extends JFrame implements Navigator {
                 BorderFactory.createEmptyBorder(11, 12, 11, 8));
     }
 
-    /** Adds a screen and its sidebar menu item. */
+      
     protected void register(String name, RefreshablePanel panel) {
         screens.put(name, panel);
         content.add(panel, name);
@@ -154,12 +203,12 @@ public abstract class BaseFrame extends JFrame implements Navigator {
             return;
         }
         if (selected != null) {
-            selected.setBackground(SIDEBAR);
+            selected.setBackground(Theme.sidebar());
             selected.setForeground(TEXT);
         }
         selected = menuButtons.get(screenName);
         selected.setBackground(SELECTED);
-        selected.setForeground(SIDEBAR);
+        selected.setForeground(Theme.sidebar());
         selected.requestFocusInWindow();
         panel.refresh();
         cards.show(content, screenName);

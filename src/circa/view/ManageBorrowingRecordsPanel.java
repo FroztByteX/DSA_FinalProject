@@ -30,6 +30,7 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
     private final JList<String> actionList = new JList<>();
     private final JComboBox<RecordDateField> dateFieldBox = new JComboBox<>(RecordDateField.values());
     private final JCheckBox dueTodayBox = new JCheckBox("Due today only");
+    private final PerformanceLabel performance = new PerformanceLabel();
     private final DateRangeBar dateFilter = new DateRangeBar("", this::refresh);
 
     public ManageBorrowingRecordsPanel(AdminController controller) {
@@ -43,6 +44,7 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
         top.add(new JLabel("Sort by:"));
         top.add(sortBox);
         top.add(issueButton);
+        top.add(performance);
 
         JButton undoButton = new JButton("Undo Last Action");
         JPanel recent = new JPanel(new BorderLayout(5, 5));
@@ -97,6 +99,7 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
         BorrowRecord[] shown = controller.allRecords((RecordSort) sortBox.getSelectedItem(),
                 (RecordDateField) dateFieldBox.getSelectedItem(), dateFilter.getFrom(), dateFilter.getTo(),
                 dueTodayBox.isSelected());
+        performance.showStats(controller.lastRun());
         for (BorrowRecord record : shown) {
             model.addRow(new Object[]{record.getId(), record.getBook().getTitle(), record.getStudent().getId(),
                     Formats.date(record.getBorrowDate()), Formats.date(record.getDueDate()),

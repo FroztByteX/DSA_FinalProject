@@ -6,6 +6,7 @@ import circa.model.Librarian;
 public class AdminFrame extends BaseFrame {
     public static final String BOOKS = "Manage Books";
     public static final String STUDENTS = "Manage Students / Users";
+    public static final String REQUESTS = "Borrow Requests";
     public static final String RECORDS = "Manage Borrowing Records";
     public static final String RETURNS = "Manage Returns";
 
@@ -14,8 +15,10 @@ public class AdminFrame extends BaseFrame {
 
         register(BOOKS, new ManageBooksPanel(controller));
         register(STUDENTS, new ManageStudentsPanel(controller));
+        register(REQUESTS, new ManageRequestsPanel(controller));
         register(RECORDS, new ManageBorrowingRecordsPanel(controller));
         register(RETURNS, new ManageReturnsPanel(controller));
-        navigateTo(BOOKS);
+        
+        navigateTo(controller.pendingRequestCount() > 0 ? REQUESTS : BOOKS);
     }
 }

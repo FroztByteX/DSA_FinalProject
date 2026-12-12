@@ -20,7 +20,7 @@ import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 
-/** A button that opens a calendar. The date can only be picked, never typed as a whole. */
+  
 public class DatePicker extends JButton {
     private static final Color SELECTED = new Color(0xFFD95A);
     private static final String EMPTY_TEXT = "Select date";
@@ -48,7 +48,7 @@ public class DatePicker extends JButton {
         setText(value == null ? EMPTY_TEXT : Formats.date(value));
     }
 
-    /** Days outside these limits are greyed out. Either one may be null. */
+      
     public void setLimits(LocalDate earliest, LocalDate latest) {
         this.earliest = earliest;
         this.latest = latest;

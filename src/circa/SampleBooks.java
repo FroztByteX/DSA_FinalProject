@@ -7,11 +7,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 
-/** Adds a few classic books (no pictures; add them with Edit), once. Books you delete are not added again. */
+  
 final class SampleBooks {
     private static final Path MARKER = Paths.get("data", "sample_books_added.txt");
 
-    // id, title, author, category, release date, publisher, language, synopsis
+    
     private static final String[][] BOOKS = {
         {"S001", "Noli Me Tangere", "Jose Rizal", "Filipino Classics", "1887-03-29",
             "Berliner Buchdruckerei", "Spanish",
@@ -36,7 +36,7 @@ final class SampleBooks {
     private SampleBooks() {
     }
 
-    /** Removes the coloured covers an earlier version generated (300 x 420). Your own pictures stay. */
+      
     private static void removeOldCovers(AdminController controller) {
         String[] colours = {"7A1F2B", "2B2B2B", "2F5D50", "1F5C8B", "3D4A2A", "4B1D52"};
         for (int i = 0; i < BOOKS.length; i++) {

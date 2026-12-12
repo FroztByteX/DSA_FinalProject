@@ -28,7 +28,7 @@ public class BookService {
         return search(keyword, category, sort, null, null);
     }
 
-    /** Searches by keyword and category, optionally limited to books released between from and to. */
+      
     public Book[] search(String keyword, String category, BookSort sort, LocalDate releasedFrom,
                          LocalDate releasedTo) {
         String key = keyword == null ? "" : keyword.trim().toLowerCase();
@@ -80,7 +80,7 @@ public class BookService {
                 || matchesReleaseDate(book, key);
     }
 
-    /** A keyword such as 2019, 2019-05 or 05/14 finds books by release date. */
+      
     private boolean matchesReleaseDate(Book book, String key) {
         LocalDate date = book.getReleaseDate();
         return date != null && (date.toString().contains(key) || US_DATE.format(date).contains(key));
@@ -147,7 +147,7 @@ public class BookService {
         store.save();
     }
 
-    /** Copies the picture into data/covers so it still shows if the original file is moved. */
+      
     public void setCover(String id, java.io.File picture) throws LibraryException {
         Book book = books.findById(id);
         String name = picture.getName();

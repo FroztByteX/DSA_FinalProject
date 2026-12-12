@@ -23,6 +23,7 @@ public class ManageStudentsPanel extends RefreshablePanel {
     private final JTextField searchField = new JTextField();
     private final DefaultTableModel model = Widgets.readOnlyModel("Student ID", "Name", "Active Loans");
     private final JTable table = new JTable(model);
+    private final PerformanceLabel performance = new PerformanceLabel();
     private Student[] rows = new Student[0];
 
     public ManageStudentsPanel(AdminController controller) {
@@ -37,6 +38,8 @@ public class ManageStudentsPanel extends RefreshablePanel {
         actions.add(addButton);
         actions.add(resetButton);
         actions.add(removeButton);
+        actions.add(javax.swing.Box.createHorizontalStrut(20));
+        actions.add(performance);
 
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.add(searchField, BorderLayout.CENTER);
@@ -109,23 +112,10 @@ public class ManageStudentsPanel extends RefreshablePanel {
         refresh();
     }
 
-    private boolean matches(Student student, String key) {
-        return student.getId().toLowerCase().contains(key)
-                || student.getName().toLowerCase().contains(key);
-    }
-
     @Override
     public void refresh() {
-        String key = searchField.getText().trim().toLowerCase();
-        Student[] all = controller.students();
-        int count = 0;
-        Student[] filtered = new Student[all.length];
-        for (Student student : all) {
-            if (matches(student, key)) {
-                filtered[count++] = student;
-            }
-        }
-        rows = java.util.Arrays.copyOf(filtered, count);
+        rows = controller.searchStudents(searchField.getText());
+        performance.showStats(controller.lastRun());
         model.setRowCount(0);
         for (Student student : rows) {
             model.addRow(new Object[]{student.getId(), student.getName(), controller.activeLoanCount(student)});

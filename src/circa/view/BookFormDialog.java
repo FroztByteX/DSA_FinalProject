@@ -117,7 +117,7 @@ public class BookFormDialog extends JDialog {
         preview.repaint();
     }
 
-    /** The newly chosen picture file, or null if none was chosen. */
+      
     public java.io.File getChosenCover() {
         return chosenCover;
     }

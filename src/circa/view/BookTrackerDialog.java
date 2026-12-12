@@ -20,7 +20,7 @@ import javax.swing.JTextArea;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 
-/** Book information and live status. It stays open while you work and updates every second. */
+  
 public class BookTrackerDialog extends JDialog {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm:ss a");
 

@@ -21,6 +21,7 @@ public class TransactionHistoryPanel extends RefreshablePanel {
     private final JComboBox<TransactionSort> sortBox = new JComboBox<>(TransactionSort.values());
     private final DefaultTableModel model = Widgets.readOnlyModel("Transaction ID", "Type", "Book", "Date");
     private final JLabel cursorLabel = new JLabel();
+    private final PerformanceLabel performance = new PerformanceLabel();
 
     public TransactionHistoryPanel(Student student, StudentController controller) {
         this.student = student;
@@ -31,6 +32,7 @@ public class TransactionHistoryPanel extends RefreshablePanel {
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.add(new JLabel("Sort by:"));
         top.add(sortBox);
+        top.add(performance);
 
         JButton previous = new JButton("< Previous");
         JButton next = new JButton("Next >");
@@ -64,7 +66,9 @@ public class TransactionHistoryPanel extends RefreshablePanel {
 
     private void loadTable() {
         model.setRowCount(0);
-        for (Transaction t : controller.transactions(student, (TransactionSort) sortBox.getSelectedItem())) {
+        Transaction[] sorted = controller.transactions(student, (TransactionSort) sortBox.getSelectedItem());
+        performance.showStats(controller.lastRun());
+        for (Transaction t : sorted) {
             model.addRow(new Object[]{t.getId(), t.getType(), t.getBook().getTitle(), Formats.date(t.getDate())});
         }
     }

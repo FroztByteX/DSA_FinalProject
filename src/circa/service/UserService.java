@@ -7,6 +7,7 @@ import circa.repository.BorrowRecordRepository;
 import circa.repository.UserRepository;
 import circa.storage.DataStore;
 import circa.structures.MergeSort;
+import circa.structures.MyLinkedList;
 
 public class UserService {
     private final UserRepository users;
@@ -67,6 +68,21 @@ public class UserService {
         }
         users.deleteById(student.getId());
         store.save();
+    }
+
+      
+    public Student[] searchStudents(String keyword) {
+        String key = keyword == null ? "" : keyword.trim().toLowerCase();
+        MyLinkedList<Student> matches = new MyLinkedList<>();
+        for (Student student : users.findStudents()) {
+            if (key.isEmpty() || student.getId().toLowerCase().contains(key)
+                    || student.getName().toLowerCase().contains(key)) {
+                matches.add(student);
+            }
+        }
+        Student[] result = matches.toArray(new Student[0]);
+        MergeSort.sort(result, (a, b) -> a.getId().compareTo(b.getId()));
+        return result;
     }
 
     public Student[] listStudents() {

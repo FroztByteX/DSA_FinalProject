@@ -6,13 +6,17 @@ import circa.model.BorrowRecord;
 import circa.model.Student;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 public class DashboardPanel extends RefreshablePanel {
-    private static final int RECENT_COUNT = 4;
+    private static final int CARD_WIDTH = 210;
+    private static final int GAP = 16;
+    private static final int MAX_RECENT = 8;
 
     private final Student student;
     private final StudentController controller;
@@ -23,14 +27,15 @@ public class DashboardPanel extends RefreshablePanel {
     private final JLabel dueTodayLabel = new JLabel("0", SwingConstants.CENTER);
     private final JLabel overdueLabel = new JLabel("0", SwingConstants.CENTER);
     private final JLabel pendingLabel = new JLabel("0", SwingConstants.CENTER);
-    private final JPanel recentGrid = new JPanel(new GridLayout(1, RECENT_COUNT, 16, 16));
+    private int recentCount = 4;
+    private final JPanel recentGrid = new JPanel(new GridLayout(1, 4, GAP, GAP));
 
     public DashboardPanel(Student student, StudentController controller) {
         this.student = student;
         this.controller = controller;
         setLayout(new BorderLayout(18, 18));
         welcomeLabel.setFont(welcomeLabel.getFont().deriveFont(java.awt.Font.BOLD, 24f));
-        welcomeLabel.setForeground(Theme.NAVY);
+        Theme.tint(welcomeLabel, null, Theme.Role.HEADING);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JPanel stats = new JPanel(new GridLayout(1, 5, 12, 12));
@@ -50,12 +55,19 @@ public class DashboardPanel extends RefreshablePanel {
         JPanel recent = new JPanel(new BorderLayout());
         javax.swing.JLabel heading = new JLabel("Recently added books");
         heading.setFont(heading.getFont().deriveFont(java.awt.Font.BOLD, 17f));
-        heading.setForeground(Theme.NAVY);
+        Theme.tint(heading, null, Theme.Role.HEADING);
         heading.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
         JPanel holder = new JPanel(new BorderLayout());
         holder.add(recentGrid, BorderLayout.NORTH);
         recent.add(heading, BorderLayout.NORTH);
         recent.add(holder, BorderLayout.CENTER);
+
+        recentGrid.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                fitRecent();
+            }
+        });
 
         add(top, BorderLayout.NORTH);
         add(recent, BorderLayout.CENTER);
@@ -63,12 +75,12 @@ public class DashboardPanel extends RefreshablePanel {
 
     private JPanel statCard(String caption, JLabel value) {
         JPanel card = new JPanel(new BorderLayout());
-        card.setBackground(java.awt.Color.WHITE);
+        Theme.tint(card, Theme.Role.SURFACE, null);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(5, 0, 0, 0, Theme.GOLD),
                 BorderFactory.createEmptyBorder(10, 8, 10, 8)));
         value.setFont(value.getFont().deriveFont(java.awt.Font.BOLD, 28f));
-        value.setForeground(Theme.NAVY);
+        Theme.tint(value, null, Theme.Role.HEADING);
         card.add(new JLabel("<html><center>" + caption + "</center></html>", SwingConstants.CENTER),
                 BorderLayout.CENTER);
         card.add(value, BorderLayout.NORTH);
@@ -100,9 +112,26 @@ public class DashboardPanel extends RefreshablePanel {
         noticeLabel.setText(dueTodayNotice(dueToday));
         pendingLabel.setText(String.valueOf(controller.pendingRequestCount(student)));
 
+        renderRecent();
+    }
+
+    private void fitRecent() {
+        if (recentGrid.getWidth() <= 0) {
+            return;
+        }
+        int count = Math.min(MAX_RECENT, Math.max(1, (recentGrid.getWidth() + GAP) / (CARD_WIDTH + GAP)));
+        if (count == recentCount) {
+            return;
+        }
+        recentCount = count;
+        recentGrid.setLayout(new GridLayout(1, recentCount, GAP, GAP));
+        renderRecent();
+    }
+
+    private void renderRecent() {
         recentGrid.removeAll();
-        Book[] recent = controller.recentBooks(RECENT_COUNT);
-        for (int i = 0; i < RECENT_COUNT; i++) {
+        Book[] recent = controller.recentBooks(recentCount);
+        for (int i = 0; i < recentCount; i++) {
             recentGrid.add(i < recent.length ? new BookCardPanel(recent[i]) : new JPanel());
         }
         recentGrid.revalidate();

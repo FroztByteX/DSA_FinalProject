@@ -1,6 +1,5 @@
 package circa.view;
 
-import circa.controller.Result;
 import circa.controller.StudentController;
 import circa.model.Book;
 import circa.model.BorrowRecord;
@@ -9,6 +8,8 @@ import circa.service.BookSort;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -16,7 +17,10 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 public class CatalogPanel extends RefreshablePanel {
-    private static final int PAGE_SIZE = 4;
+    private static final int CARD_WIDTH = 220;
+    private static final int EXPAND_HEIGHT = 640;
+    private static final int GAP = 10;
+    private static final int MAX_COLUMNS = 8;
     private static final String ALL_CATEGORIES = "All Categories";
 
     private final Student student;
@@ -24,11 +28,15 @@ public class CatalogPanel extends RefreshablePanel {
     private final JTextField searchField = new JTextField();
     private final JComboBox<String> categoryBox = new JComboBox<>();
     private final JComboBox<BookSort> sortBox = new JComboBox<>(BookSort.values());
-    private final JPanel cardGrid = new JPanel(new GridLayout(1, PAGE_SIZE, 10, 10));
+    private final JPanel cardGrid = new JPanel(new GridLayout(1, 4, GAP, GAP));
     private final JPanel pagination = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
     private final DateRangeBar releaseFilter = new DateRangeBar("Release date", () -> runSearch(true));
+    private final PerformanceLabel performance = new PerformanceLabel();
     private Book[] results = new Book[0];
     private int page = 1;
+    private int pageSize = 4;
+    private int columns = 4;
+    private boolean expanded;
     private boolean loading;
 
     public CatalogPanel(Student student, StudentController controller) {
@@ -52,7 +60,16 @@ public class CatalogPanel extends RefreshablePanel {
 
         add(north, BorderLayout.NORTH);
         add(cardGrid, BorderLayout.CENTER);
-        add(pagination, BorderLayout.SOUTH);
+        cardGrid.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                fitGrid();
+            }
+        });
+        JPanel south = new JPanel(new BorderLayout(0, 5));
+        south.add(pagination, BorderLayout.CENTER);
+        south.add(performance, BorderLayout.SOUTH);
+        add(south, BorderLayout.SOUTH);
 
         searchButton.addActionListener(e -> runSearch(true));
         searchField.addActionListener(e -> runSearch(true));
@@ -87,25 +104,46 @@ public class CatalogPanel extends RefreshablePanel {
         results = controller.searchBooks(searchField.getText(),
                 ALL_CATEGORIES.equals(category) ? null : category, (BookSort) sortBox.getSelectedItem(),
                 releaseFilter.getFrom(), releaseFilter.getTo());
+        performance.showStats(controller.lastRun());
         if (resetPage) {
             page = 1;
         }
         renderPage();
     }
 
+    private void fitGrid() {
+        if (cardGrid.getWidth() <= 0 || cardGrid.getHeight() <= 0) {
+            return;
+        }
+        int newColumns = Math.min(MAX_COLUMNS, Math.max(1, (cardGrid.getWidth() + GAP) / (CARD_WIDTH + GAP)));
+        boolean newExpanded = cardGrid.getHeight() >= EXPAND_HEIGHT;
+        if (newColumns == columns && newExpanded == expanded) {
+            return;
+        }
+        int firstIndex = (page - 1) * pageSize;
+        columns = newColumns;
+        expanded = newExpanded;
+        pageSize = columns;
+        page = firstIndex / pageSize + 1;
+        cardGrid.setLayout(new GridLayout(1, columns, GAP, GAP));
+        renderPage();
+    }
+
     private int totalPages() {
-        return Math.max(1, (results.length + PAGE_SIZE - 1) / PAGE_SIZE);
+        return Math.max(1, (results.length + pageSize - 1) / pageSize);
     }
 
     private void renderPage() {
         page = Math.min(Math.max(page, 1), totalPages());
         cardGrid.removeAll();
-        int start = (page - 1) * PAGE_SIZE;
-        for (int i = 0; i < PAGE_SIZE; i++) {
+        int start = (page - 1) * pageSize;
+        for (int i = 0; i < pageSize; i++) {
             int index = start + i;
             if (index < results.length) {
                 Book book = results[index];
-                cardGrid.add(new CatalogCardPanel(book, e -> BookCardPanel.showDetails(this, book), e -> borrow(book)));
+                CatalogCardPanel card = new CatalogCardPanel(book, e -> BookCardPanel.showDetails(this, book), e -> borrow(book));
+                card.setSynopsisVisible(expanded);
+                cardGrid.add(card);
             } else {
                 cardGrid.add(new JPanel());
             }
@@ -151,13 +189,15 @@ public class CatalogPanel extends RefreshablePanel {
     }
 
     private void borrow(Book book) {
-        Result<BorrowRecord> result = controller.borrow(student, book.getId());
-        boolean canReserve = !result.isSuccess() && !book.isAvailable() && !holdsBook(book)
-                && controller.borrowRestriction(student) == null;
-        if (!canReserve) {
-            Messages.show(this, result);
-        } else if (Messages.confirm(this, "No copies are available right now. Reserve this book instead?")) {
-            Messages.show(this, controller.reserve(student, book.getId()));
+        String problem = controller.borrowRequestProblem(student, book.getId());
+        if (problem == null) {
+            BorrowRequestDialog.open(this, student, controller, book);
+        } else if (!book.isAvailable() && !holdsBook(book) && controller.borrowRestriction(student) == null) {
+            if (Messages.confirm(this, "No copies are available right now. Reserve this book instead?")) {
+                Messages.show(this, controller.reserve(student, book.getId()));
+            }
+        } else {
+            Messages.info(this, problem);
         }
         runSearch(false);
     }

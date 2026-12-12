@@ -2,14 +2,17 @@ package circa.storage;
 
 import circa.model.Book;
 import circa.model.BorrowRecord;
+import circa.model.BorrowRequest;
 import circa.model.Librarian;
 import circa.model.Person;
+import circa.model.RequestStatus;
 import circa.model.Student;
 import circa.model.Transaction;
 import circa.model.TransactionType;
 import circa.model.UserRole;
 import circa.repository.BookRepository;
 import circa.repository.BorrowRecordRepository;
+import circa.repository.BorrowRequestRepository;
 import circa.repository.TransactionRepository;
 import circa.repository.UserRepository;
 import java.io.IOException;
@@ -24,19 +27,23 @@ public class FileDataStore implements DataStore {
     private static final String BOOKS = "books.txt";
     private static final String RECORDS = "borrow_records.txt";
     private static final String TRANSACTIONS = "transactions.txt";
+    private static final String REQUESTS = "borrow_requests.txt";
 
     private final Path directory;
     private final UserRepository users;
     private final BookRepository books;
     private final BorrowRecordRepository records;
+    private final BorrowRequestRepository requests;
     private final TransactionRepository transactions;
 
     public FileDataStore(Path directory, UserRepository users, BookRepository books,
-                         BorrowRecordRepository records, TransactionRepository transactions) {
+                         BorrowRecordRepository records, BorrowRequestRepository requests,
+                         TransactionRepository transactions) {
         this.directory = directory;
         this.users = users;
         this.books = books;
         this.records = records;
+        this.requests = requests;
         this.transactions = transactions;
     }
 
@@ -54,6 +61,7 @@ public class FileDataStore implements DataStore {
             writeFile(BOOKS, booksText());
             writeFile(RECORDS, recordsText());
             writeFile(TRANSACTIONS, transactionsText());
+            writeFile(REQUESTS, requestsText());
         } catch (IOException e) {
             throw new StorageException("Your change was applied but could not be saved to disk: " + e.getMessage(), e);
         }
@@ -108,6 +116,18 @@ public class FileDataStore implements DataStore {
         return text.toString();
     }
 
+    private String requestsText() {
+        StringBuilder text = new StringBuilder(TextRecord.join("id", "bookId", "studentId", "requestDate",
+                "purpose", "status", "decisionDate", "decisionNote")).append('\n');
+        for (BorrowRequest r : requests.findAll()) {
+            text.append(TextRecord.join(String.valueOf(r.getId()), r.getBook().getId(), r.getStudent().getId(),
+                    r.getRequestDate().toString(), r.getPurpose(), r.getStatus().name(),
+                    r.getDecisionDate() == null ? "" : r.getDecisionDate().toString(),
+                    r.getDecisionNote())).append('\n');
+        }
+        return text.toString();
+    }
+
     private String transactionsText() {
         StringBuilder text = new StringBuilder(TextRecord.join("id", "type", "bookId", "studentId", "date")).append('\n');
         for (Transaction t : transactions.findAll()) {
@@ -124,6 +144,7 @@ public class FileDataStore implements DataStore {
             loadBooks();
             loadRecords();
             loadTransactions();
+            loadRequests();
         } catch (StorageException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
@@ -189,6 +210,26 @@ public class FileDataStore implements DataStore {
                 record.markReturned(LocalDate.parse(f[5]));
             }
             records.save(record);
+        }
+    }
+
+      
+    private void loadRequests() throws IOException {
+        if (!Files.exists(directory.resolve(REQUESTS))) {
+            return;
+        }
+        for (String[] f : readRows(REQUESTS)) {
+            Book book = books.findById(f[1]);
+            Student student = users.findStudent(f[2]);
+            if (book == null || student == null) {
+                continue; 
+            }
+            BorrowRequest request = new BorrowRequest(Integer.parseInt(f[0]), book, student,
+                    LocalDate.parse(f[3]), f[4]);
+            request.restore(RequestStatus.valueOf(f[5]),
+                    f.length > 6 && !f[6].isBlank() ? LocalDate.parse(f[6]) : null,
+                    f.length > 7 ? f[7] : "");
+            requests.save(request);
         }
     }
 

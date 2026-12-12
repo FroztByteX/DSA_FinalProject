@@ -5,6 +5,9 @@ import circa.controller.Result;
 import circa.model.Person;
 import circa.model.Student;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -64,7 +67,24 @@ public class LoginFrame extends JFrame {
 
         root.add(top, BorderLayout.NORTH);
         root.add(form, BorderLayout.CENTER);
-        add(root);
+        root.setPreferredSize(new Dimension(360, root.getPreferredSize().height));
+        JPanel wrapper = new JPanel(new GridBagLayout());
+        wrapper.add(root);
+
+        JButton themeButton = new JButton();
+        ThemeIcon.apply(themeButton);
+        themeButton.addActionListener(e -> {
+            Theme.setDark(!Theme.isDark());
+            Theme.apply(this);
+            ThemeIcon.apply(themeButton);
+        });
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));
+        topBar.add(themeButton);
+
+        JPanel outer = new JPanel(new BorderLayout());
+        outer.add(topBar, BorderLayout.NORTH);
+        outer.add(wrapper, BorderLayout.CENTER);
+        add(outer);
 
         loginButton.addActionListener(e -> attemptLogin());
         passwordField.addActionListener(e -> attemptLogin());
@@ -72,7 +92,8 @@ public class LoginFrame extends JFrame {
                 "Please ask a librarian to reset your password."));
         registerButton.addActionListener(e -> attemptRegister());
 
-        setSize(420, 560);
+        setMinimumSize(new Dimension(440, 640));
+        setSize(440, 640);
         setLocationRelativeTo(null);
     }
 

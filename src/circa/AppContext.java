@@ -9,6 +9,7 @@ import circa.model.Student;
 import circa.model.UserRole;
 import circa.repository.BookRepository;
 import circa.repository.BorrowRecordRepository;
+import circa.repository.BorrowRequestRepository;
 import circa.repository.TransactionRepository;
 import circa.repository.UserRepository;
 import circa.service.BookService;
@@ -51,9 +52,10 @@ public class AppContext {
         BookRepository bookRepository = new BookRepository();
         UserRepository userRepository = new UserRepository();
         BorrowRecordRepository recordRepository = new BorrowRecordRepository();
+        BorrowRequestRepository requestRepository = new BorrowRequestRepository();
         TransactionRepository transactionRepository = new TransactionRepository();
         DataStore store = new FileDataStore(DATA_DIRECTORY, userRepository, bookRepository,
-                recordRepository, transactionRepository);
+                recordRepository, requestRepository, transactionRepository);
 
         if (useSavedData && store.hasSavedData()) {
             store.load();
@@ -69,7 +71,8 @@ public class AppContext {
         BookService bookService = new BookService(bookRepository, store);
         UserService userService = new UserService(userRepository, recordRepository, store);
         BorrowingService borrowingService = new BorrowingService(
-                bookRepository, userRepository, recordRepository, transactionRepository, undoManager, store);
+                bookRepository, userRepository, recordRepository, requestRepository, transactionRepository,
+                undoManager, store);
 
         authController = new AuthController(userService);
         studentController = new StudentController(bookService, borrowingService);
@@ -77,10 +80,10 @@ public class AppContext {
         SampleBooks.addOnce(adminController);
     }
 
-    /**
-     * The system needs at least one librarian, otherwise nobody could add books or manage the library.
-     * If none exists, a default librarian account is created. Returns true if one was created.
-     */
+     
+
+
+ 
     private boolean ensureLibrarian(UserRepository users) {
         for (Person person : users.findAll()) {
             if (person.getRole() == UserRole.LIBRARIAN) {

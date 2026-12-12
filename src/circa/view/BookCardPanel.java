@@ -16,12 +16,14 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-/** A book's picture and information. Clicking the card opens the full details. */
-public class BookCardPanel extends JPanel {
+  
+public class BookCardPanel extends JPanel implements Themed {
+    private boolean hovered;
+    private final JPanel synopsisPanel = new JPanel(new BorderLayout(0, 4));
+
     public BookCardPanel(Book book) {
         setLayout(new BorderLayout(5, 8));
-        setBackground(Color.WHITE);
-        setBorder(cardBorder(Theme.LINE));
+        applyTheme();
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setToolTipText("Click to see the book details");
         add(Widgets.cover(book.getCoverPath(), 150, 180), BorderLayout.NORTH);
@@ -37,21 +39,41 @@ public class BookCardPanel extends JPanel {
         info.add(new JLabel("Status: " + book.getStatus()
                 + " (" + book.getAvailableCopies() + "/" + book.getTotalCopies() + ")"));
 
-        // Keeps the lines together under the picture instead of stretching them down the card.
+        
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
         top.add(info, BorderLayout.NORTH);
+        JLabel synopsisHeading = new JLabel("Synopsis");
+        synopsisHeading.setFont(synopsisHeading.getFont().deriveFont(Font.BOLD, 13f));
+        JTextArea synopsisText = new JTextArea(orDash(book.getSynopsis()));
+        synopsisText.setEditable(false);
+        synopsisText.setLineWrap(true);
+        synopsisText.setWrapStyleWord(true);
+        synopsisText.setOpaque(false);
+        synopsisText.setCaretPosition(0);
+        JScrollPane synopsisScroll = new JScrollPane(synopsisText);
+        synopsisScroll.setBorder(BorderFactory.createEmptyBorder());
+        synopsisScroll.setOpaque(false);
+        synopsisScroll.getViewport().setOpaque(false);
+        synopsisPanel.setOpaque(false);
+        synopsisPanel.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        synopsisPanel.add(synopsisHeading, BorderLayout.NORTH);
+        synopsisPanel.add(synopsisScroll, BorderLayout.CENTER);
+        synopsisPanel.setVisible(false);
+        top.add(synopsisPanel, BorderLayout.CENTER);
         add(top, BorderLayout.CENTER);
 
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
+                hovered = true;
                 setBorder(cardBorder(Theme.GOLD));
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                setBorder(cardBorder(Theme.LINE));
+                hovered = false;
+                setBorder(cardBorder(Theme.line()));
             }
 
             @Override
@@ -59,6 +81,16 @@ public class BookCardPanel extends JPanel {
                 showDetails(BookCardPanel.this, book);
             }
         });
+    }
+
+    @Override
+    public void applyTheme() {
+        setBackground(Theme.surface());
+        setBorder(cardBorder(hovered ? Theme.GOLD : Theme.line()));
+    }
+
+    public void setSynopsisVisible(boolean visible) {
+        synopsisPanel.setVisible(visible);
     }
 
     private static javax.swing.border.Border cardBorder(Color color) {

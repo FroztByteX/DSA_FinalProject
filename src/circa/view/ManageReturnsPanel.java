@@ -25,6 +25,7 @@ public class ManageReturnsPanel extends RefreshablePanel {
     private final JTable table = new JTable(model);
     private final JCheckBox dueTodayBox = new JCheckBox("Due today only");
     private final DateRangeBar dueFilter = new DateRangeBar("Due date", this::refresh);
+    private final PerformanceLabel performance = new PerformanceLabel();
     private BorrowRecord[] rows = new BorrowRecord[0];
 
     public ManageReturnsPanel(AdminController controller) {
@@ -49,6 +50,8 @@ public class ManageReturnsPanel extends RefreshablePanel {
         JButton returnButton = new JButton("Process Return");
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
         actions.add(returnButton);
+        actions.add(javax.swing.Box.createHorizontalStrut(20));
+        actions.add(performance);
 
         add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -68,27 +71,12 @@ public class ManageReturnsPanel extends RefreshablePanel {
         });
     }
 
-    private boolean matches(BorrowRecord record, String key) {
-        return key.isEmpty()
-                || record.getStudent().getId().toLowerCase().contains(key)
-                || record.getBook().getId().toLowerCase().contains(key)
-                || record.getBook().getTitle().toLowerCase().contains(key);
-    }
-
     @Override
     public void refresh() {
-        String key = searchField.getText().trim().toLowerCase();
         LocalDate today = LocalDate.now();
-        BorrowRecord[] all = controller.activeRecords(RecordSort.OLDEST, dueFilter.getFrom(), dueFilter.getTo(),
-                dueTodayBox.isSelected());
-        int count = 0;
-        BorrowRecord[] filtered = new BorrowRecord[all.length];
-        for (BorrowRecord record : all) {
-            if (matches(record, key)) {
-                filtered[count++] = record;
-            }
-        }
-        rows = java.util.Arrays.copyOf(filtered, count);
+        rows = controller.searchActiveRecords(searchField.getText(), RecordSort.OLDEST, dueFilter.getFrom(),
+                dueFilter.getTo(), dueTodayBox.isSelected());
+        performance.showStats(controller.lastRun());
         model.setRowCount(0);
         for (BorrowRecord record : rows) {
             model.addRow(new Object[]{record.getId(), record.getBook().getTitle(), record.getStudent().getId(),
