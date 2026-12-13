@@ -7,6 +7,7 @@ import circa.model.Student;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.util.function.Consumer;
@@ -43,8 +44,10 @@ public class LoginFrame extends JFrame {
         logo.setAlignmentX(CENTER_ALIGNMENT);
         JLabel title = new JLabel("CIRCA: LIBRARY RESERVATION", SwingConstants.CENTER);
         title.setAlignmentX(CENTER_ALIGNMENT);
+        title.setFont(title.getFont().deriveFont(Font.BOLD));
         JLabel subtitle = new JLabel("AND BORROWING SYSTEM", SwingConstants.CENTER);
         subtitle.setAlignmentX(CENTER_ALIGNMENT);
+        subtitle.setFont(subtitle.getFont().deriveFont(Font.BOLD));
         top.add(logo);
         top.add(Box.createVerticalStrut(10));
         top.add(title);
