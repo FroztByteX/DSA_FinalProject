@@ -142,7 +142,7 @@ Search, sort and filter screens (catalog, books, students, borrowing records, re
 
 Each operation is run once for the first-run time, then 50 warm-up runs, then 500 measured runs whose average is printed. The workload is 100 books, 60 students, 180 borrow records and 117 borrow requests.
 
-Sample result (Linux, OpenJDK 21; the numbers on another computer will differ):
+Sample result (Windows, OpenJDK 21; the numbers on another computer will differ):
 
 | Operation | Estimated complexity | Average time (ms) | Average memory (KB) |
 |---|---|---|---|
