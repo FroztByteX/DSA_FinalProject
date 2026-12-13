@@ -48,7 +48,6 @@ public class ManageBooksPanel extends RefreshablePanel {
         toolbar.add(controls, BorderLayout.EAST);
 
         JPanel north = new JPanel(new BorderLayout(5, 10));
-        north.add(new JLabel("Manage Books - Inventory"), BorderLayout.NORTH);
         north.add(toolbar, BorderLayout.CENTER);
         north.add(releaseFilter, BorderLayout.SOUTH);
 

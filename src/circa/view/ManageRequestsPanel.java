@@ -36,7 +36,6 @@ public class ManageRequestsPanel extends RefreshablePanel {
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Borrow Requests"));
         top.add(new JLabel("Show:"));
         top.add(statusBox);
         top.add(pendingLabel);

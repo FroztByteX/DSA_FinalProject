@@ -40,7 +40,6 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
 
         JButton issueButton = new JButton("Issue Book");
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Manage Borrowing Records"));
         top.add(new JLabel("Sort by:"));
         top.add(sortBox);
         top.add(issueButton);

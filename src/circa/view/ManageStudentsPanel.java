@@ -7,7 +7,6 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -44,7 +43,7 @@ public class ManageStudentsPanel extends RefreshablePanel {
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.add(searchField, BorderLayout.CENTER);
         JPanel north = new JPanel(new BorderLayout(5, 10));
-        north.add(new JLabel("Manage Students / Users (search by student ID or name)"), BorderLayout.NORTH);
+        north.add(Widgets.hint("Search by student ID or name"), BorderLayout.NORTH);
         north.add(toolbar, BorderLayout.CENTER);
 
         add(north, BorderLayout.NORTH);

@@ -2,6 +2,7 @@ package circa.view;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Image;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -143,6 +144,13 @@ public final class Widgets {
     public static JLabel imagePlaceholder(int width, int height) {
         JLabel label = new PlaceholderLabel();
         fixSize(label, width, height);
+        return label;
+    }
+
+    public static JLabel hint(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(Font.PLAIN, 13f));
+        Theme.tint(label, null, Theme.Role.MUTED);
         return label;
     }
 

@@ -36,15 +36,19 @@ public class BorrowBooksPanel extends RefreshablePanel {
 
         JButton borrow = new JButton("Request to Borrow");
         JButton reserve = new JButton("Reserve");
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel entry = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        entry.add(new JLabel("Book ID:"));
+        entry.add(bookIdField);
+        entry.add(borrow);
+        entry.add(reserve);
+        JPanel top = new JPanel(new BorderLayout());
         top.setBorder(BorderFactory.createTitledBorder("Request to Borrow or Reserve a Book"));
-        top.add(new JLabel("Book ID:"));
-        top.add(bookIdField);
-        top.add(borrow);
-        top.add(reserve);
-        top.add(new JLabel("Limits: " + controller.maxActiveLoans() + " books at a time, "
+        top.add(entry, BorderLayout.NORTH);
+        JLabel limits = Widgets.hint("Limits: " + controller.maxActiveLoans() + " books at a time, "
                 + controller.loanDays() + "-day loans, " + controller.maxReservations()
-                + " reservations, no borrowing while a book is overdue."));
+                + " reservations, no borrowing while a book is overdue.");
+        limits.setBorder(BorderFactory.createEmptyBorder(0, 8, 6, 8));
+        top.add(limits, BorderLayout.SOUTH);
 
         JButton cancelRequest = new JButton("Cancel Selected Borrow Request");
         JPanel requests = new JPanel(new BorderLayout());

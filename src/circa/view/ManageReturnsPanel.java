@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -38,7 +37,7 @@ public class ManageReturnsPanel extends RefreshablePanel {
         toolbar.add(searchField, BorderLayout.CENTER);
         toolbar.add(searchButton, BorderLayout.EAST);
         JPanel north = new JPanel(new BorderLayout(5, 10));
-        north.add(new JLabel("Manage Returns (search by student ID, book ID or title)"), BorderLayout.NORTH);
+        north.add(Widgets.hint("Search by student ID, book ID or title"), BorderLayout.NORTH);
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
         filters.add(dueFilter);
         filters.add(dueTodayBox);
