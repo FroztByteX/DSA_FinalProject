@@ -197,7 +197,6 @@ public class BorrowBooksPanel extends RefreshablePanel {
         try {
             book = controller.findBook(id);
         } catch (RuntimeException ignored) {
-            // an unknown id is shown as "not found"
         }
         if (book == null) {
             bookPreview.setForeground(Theme.ALERT);
@@ -247,7 +246,6 @@ public class BorrowBooksPanel extends RefreshablePanel {
                 + controller.loanDays() + " days, and you can't borrow while a book is overdue.");
     }
 
-    /** White rounded-looking panel that follows the light/dark theme. */
     private static final class Card extends JPanel implements Themed {
         private Card(LayoutManager layout) {
             super(layout);

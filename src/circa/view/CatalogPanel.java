@@ -61,8 +61,6 @@ public class CatalogPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // One line when there is room; when the window is narrower the search bar gets its own
-        // full-width row so it never shrinks to nothing.
         searchField.setPreferredSize(new Dimension(SEARCH_MIN_WIDTH, searchField.getPreferredSize().height));
         searchField.setMinimumSize(new Dimension(SEARCH_MIN_WIDTH, 0));
         north.addComponentListener(new ComponentAdapter() {

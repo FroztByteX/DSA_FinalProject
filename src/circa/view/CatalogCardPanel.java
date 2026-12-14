@@ -19,12 +19,10 @@ public class CatalogCardPanel extends BookCardPanel {
     private JButton details;
 
     public CatalogCardPanel(Book book, ActionListener onDetails, ActionListener onBorrow) {
-        // No synopsis on the card (it is in View Details); a larger cover fills the freed space.
         super(book, false, COVER_WIDTH, COVER_HEIGHT);
         JButton borrow = new JButton("Request to Borrow");
         borrow.addActionListener(onBorrow);
 
-        // "View Details" is a plain underlined text link: no background, no border.
         details = new JButton("View Details");
         details.setContentAreaFilled(false);
         details.setOpaque(false);
@@ -37,7 +35,6 @@ public class CatalogCardPanel extends BookCardPanel {
         details.addActionListener(onDetails);
         applyTheme();
 
-        // "Request to Borrow" sits on top so it stands out; the details link goes below it.
         JPanel buttons = new JPanel(new GridLayout(2, 1, 5, 2));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(0, 5, 5, 5));

@@ -33,7 +33,6 @@ public class TransactionHistoryPanel extends RefreshablePanel {
 
         Widgets.sortable(table);
 
-        // Sort controls on the left (wide enough to read "Newest first"), performance info on the right.
         sortBox.setPreferredSize(new Dimension(190, Math.max(32, sortBox.getPreferredSize().height)));
         JPanel sortControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         sortControls.setOpaque(false);

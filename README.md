@@ -102,7 +102,7 @@ On the first start the program loads the 100 books defined in `src/circa/SampleB
 
 ### Saved data
 
-The `data/` folder holds `users.txt`, `books.txt`, `borrow_records.txt`, `borrow_requests.txt` and `transactions.txt`, and is updated after every change. Book cover pictures are kept in `data/covers/`. To start again from an empty system, close the program and delete the `data/` folder. Data files saved by an earlier version (without book release dates) still load; those books simply show no release date until a librarian edits them. The undo history only lasts for the current session.
+The `data/` folder holds `users.txt`, `books.txt`, `borrow_records.txt`, `borrow_requests.txt` and `transactions.txt`, and is updated after every change. Book cover pictures are kept in `data/covers/`. The `data/` folder is listed in `.gitignore`, so it is not uploaded to the repository and is created on the first start. To start again from an empty system, close the program and delete the `data/` folder. Data files saved by an earlier version (without book release dates) still load; those books simply show no release date until a librarian edits them. The undo history only lasts for the current session.
 
 Two small marker files in `data/` stop the one-time setup from running again:
 
@@ -129,30 +129,6 @@ The limits are the constants at the top of `service/BorrowingService.java`.
 
 Search, sort and filter screens (catalog, books, students, borrowing records, returns, borrow requests, transaction history) show a line such as `Performance: Book search | 12 results | Time: 0.412 ms | Memory: 8.2 KB`. Time is measured with `System.nanoTime()`. Memory is the number of bytes the operation allocated, read from the JVM per thread. If the Java in use cannot count this (for example a trimmed-down runtime without the `jdk.management` module), the used heap is read instead, shown with a `~`, and it can be very small or zero for quick searches. Hovering over the line shows the exact numbers and the estimated time complexity of the operation.
 
-### Performance benchmark
-
-`src/circa/Bench.java` repeats the measurements of the performance line many times and prints the average time and memory of each operation, plus a test of how book search grows from 100 to 5,000 books. It runs on a temporary copy of the books and does not change the real `data/` folder.
-
-1. Start the program once so that `data/books.txt` holds the 100 books, then close it.
-2. Compile the project as shown above.
-3. From the project folder, run:
-```
-   java -cp out circa.Bench
-```
-
-Each operation is run once for the first-run time, then 50 warm-up runs, then 500 measured runs whose average is printed. The workload is 100 books, 60 students, 180 borrow records and 117 borrow requests.
-
-Sample result (Windows, OpenJDK 21; the numbers on another computer will differ):
-
-| Operation | Estimated complexity | Average time (ms) | Average memory (KB) |
-|---|---|---|---|
-| Book search, keyword "the" (47 matches) | O(n·k + k log k) | 0.139 | 54.5 |
-| Book search, category filter and sort by release date | O(n·k + k log k) | 0.025 | 3.0 |
-| Student search | O(n + k log k) | 0.021 | 5.2 |
-| Record filter and sort (180 records) | O(n + k log k) | 0.464 | 142.1 |
-| Request filter (pending) | O(n + k log k) | 0.090 | 3.8 |
-| Transaction sort (one student) | O(n log n) | 0.003 | 1.0 |
-
 ### Logo
 
 To show the CIRCA logo in the login screen and the window headers, keep `images/logo.png` (light theme) and `images/logo_dark.png` (dark theme) in the project folder (next to `src`) and run the program from that folder. If a file is missing, a placeholder box is shown instead.
@@ -161,25 +137,34 @@ To show the CIRCA logo in the login screen and the window headers, keep `images/
 
 ```
 src/circa/
-  Main.java
-  AppContext.java
-  SampleBooks.java
-  Bench.java
-  view/
-  controller/
-  service/
-  repository/
-  storage/
-  model/
-  undo/
-  structures/
-  performance/
-images/
-data/
-uml/
+  Main.java              Program entry point
+  AppContext.java        Creates and connects the repositories, services and controllers
+  SampleBooks.java       The 100-book starting catalog and the cover download
+  view/                  Swing windows, panels, dialogs and the light/dark theme
+  controller/            Connects the views to the services (AuthController, StudentController, AdminController)
+  service/               Business rules: books, users, borrowing, sorting and date parsing
+  repository/            In-memory storage of books, users, records, requests and transactions
+  storage/               Reading and writing the .txt data files
+  model/                 Book, Student, Librarian, BorrowRecord, BorrowRequest, Transaction
+  undo/                  Undo stack and the undoable actions (borrow, return, reserve)
+  structures/            Own linked list, doubly linked list, queue, stack, hash table, merge sort and BST
+  performance/           Time and memory measurement and complexity estimates
+images/                  Logo files (light and dark)
+GUI Screenshots/         Screenshots of the login page and the dashboards
+data/                    Saved data files (created when the program runs)
+uml/                     Class diagram
 ```
+
+## GUI Screenshots
+
+The screenshots are in the `GUI Screenshots` folder:
+
+| File | Screen |
+|---|---|
+| `LOGIN PAGE.png` | Login page |
+| `MAIN DASHBOARD.png` | Student main dashboard |
+| `ADMIN DASHBOARD.png`, `ADMIN DASHBOARD 02.png`, `ADMIN DASHBOARD 03.png`, `ADMIN DASHBOARD 04.png` | Librarian dashboard and management screens |
 
 ## UML Diagram
 
 The class diagram is in the `uml` folder: `class-diagram.png` (also available as `.pdf` and `.svg`).
- 

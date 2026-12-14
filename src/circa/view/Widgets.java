@@ -180,7 +180,6 @@ public final class Widgets {
         return label;
     }
 
-    /** Makes every column of the table sortable by clicking its header (numbers, dates and text). */
     public static void sortable(JTable table) {
         TableRowSorter<TableModel> sorter = new TableRowSorter<>(table.getModel());
         for (int column = 0; column < table.getModel().getColumnCount(); column++) {
