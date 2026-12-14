@@ -5,11 +5,16 @@ import circa.controller.Result;
 import circa.model.Person;
 import circa.model.Student;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.font.TextAttribute;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -56,12 +61,15 @@ public class LoginFrame extends JFrame {
         JButton loginButton = new JButton("LOGIN");
         JButton forgotButton = new JButton("Forgot Password?");
         JButton registerButton = new JButton("Register / Create Account");
+        styleLoginButton(loginButton);
+        styleLinkButton(forgotButton);
+        styleLinkButton(registerButton);
 
         JPanel form = new JPanel(new GridLayout(0, 1, 5, 5));
         form.add(new JLabel("Username / Student ID"));
         form.add(idField);
         form.add(new JLabel("Password"));
-        form.add(passwordField);
+        form.add(new PasswordToggleField(passwordField));
         form.add(loginButton);
         form.add(forgotButton);
         form.add(new JSeparator());
@@ -98,6 +106,27 @@ public class LoginFrame extends JFrame {
         setMinimumSize(new Dimension(440, 640));
         setSize(440, 640);
         setLocationRelativeTo(null);
+    }
+
+    private static void styleLoginButton(JButton button) {
+        button.setBackground(Theme.GOLD);
+        button.setForeground(Theme.NAVY);
+        button.setFont(button.getFont().deriveFont(Font.BOLD));
+        button.setFocusPainted(false);
+        button.getModel().addChangeListener(e ->
+                button.setForeground(button.getModel().isPressed() ? Color.WHITE : Theme.NAVY));
+    }
+
+    private static void styleLinkButton(JButton button) {
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(false);
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        Map<TextAttribute, Object> underline = new HashMap<>();
+        underline.put(TextAttribute.UNDERLINE, TextAttribute.UNDERLINE_ON);
+        button.setFont(button.getFont().deriveFont(underline));
+        Theme.tint(button, null, Theme.Role.HEADING);
     }
 
     private void attemptLogin() {

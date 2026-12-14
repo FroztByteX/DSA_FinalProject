@@ -27,7 +27,7 @@ public class RegisterDialog extends JDialog {
         form.add(new JLabel("Full name:"));
         form.add(nameField);
         form.add(new JLabel("Password:"));
-        form.add(passwordField);
+        form.add(new PasswordToggleField(passwordField));
 
         JButton ok = new JButton("Create Account");
         JButton cancel = new JButton("Cancel");
