@@ -63,7 +63,7 @@ public class LoginFrame extends JFrame {
         JButton registerButton = new JButton("Register / Create Account");
         styleLoginButton(loginButton);
         styleLinkButton(forgotButton);
-        styleLinkButton(registerButton);
+        styleButton(registerButton);
 
         JPanel form = new JPanel(new GridLayout(0, 1, 5, 5));
         form.add(new JLabel("Username / Student ID"));
@@ -127,6 +127,17 @@ public class LoginFrame extends JFrame {
         underline.put(TextAttribute.UNDERLINE, TextAttribute.UNDERLINE_ON);
         button.setFont(button.getFont().deriveFont(underline));
         Theme.tint(button, null, Theme.Role.HEADING);
+    }
+    
+    private static void styleButton(JButton button) {
+        button.setBackground(Color.WHITE);
+        button.setForeground(Theme.NAVY);
+        button.setBorder(BorderFactory.createLineBorder(Theme.NAVY));
+        button.setBorderPainted(true);
+        button.setFont(button.getFont().deriveFont(Font.BOLD));
+        button.setFocusPainted(false);
+        button.getModel().addChangeListener(e -> 
+            button.setForeground(button.getModel().isPressed() ? Color.WHITE : Theme.NAVY));
     }
 
     private void attemptLogin() {
