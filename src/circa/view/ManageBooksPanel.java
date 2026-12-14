@@ -36,12 +36,10 @@ public class ManageBooksPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JButton searchButton = new JButton("Search");
         JButton addButton = new JButton("+ Add Book");
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
         controls.add(new JLabel("Sort by:"));
         controls.add(sortBox);
-        controls.add(searchButton);
         controls.add(addButton);
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.add(searchField, BorderLayout.CENTER);
@@ -65,8 +63,7 @@ public class ManageBooksPanel extends RefreshablePanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(actions, BorderLayout.SOUTH);
 
-        searchButton.addActionListener(e -> refresh());
-        searchField.addActionListener(e -> refresh());
+        Widgets.liveSearch(searchField, this::refresh);
         sortBox.addActionListener(e -> refresh());
         addButton.addActionListener(e -> addBook());
         trackButton.addActionListener(e -> {

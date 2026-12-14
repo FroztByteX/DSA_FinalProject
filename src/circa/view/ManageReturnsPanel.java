@@ -32,10 +32,8 @@ public class ManageReturnsPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JButton searchButton = new JButton("Search");
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.add(searchField, BorderLayout.CENTER);
-        toolbar.add(searchButton, BorderLayout.EAST);
         JPanel north = new JPanel(new BorderLayout(5, 10));
         north.add(Widgets.hint("Search by student ID, book ID or title"), BorderLayout.NORTH);
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -56,8 +54,7 @@ public class ManageReturnsPanel extends RefreshablePanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(actions, BorderLayout.SOUTH);
 
-        searchButton.addActionListener(e -> refresh());
-        searchField.addActionListener(e -> refresh());
+        Widgets.liveSearch(searchField, this::refresh);
         dueTodayBox.addActionListener(e -> refresh());
         returnButton.addActionListener(e -> {
             int row = table.getSelectedRow();

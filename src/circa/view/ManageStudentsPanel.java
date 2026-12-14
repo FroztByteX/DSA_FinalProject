@@ -13,8 +13,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 public class ManageStudentsPanel extends RefreshablePanel {
@@ -50,22 +48,7 @@ public class ManageStudentsPanel extends RefreshablePanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(actions, BorderLayout.SOUTH);
 
-        searchField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                refresh();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                refresh();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                refresh();
-            }
-        });
+        Widgets.liveSearch(searchField, this::refresh);
         addButton.addActionListener(e -> addStudent());
         resetButton.addActionListener(e -> resetPassword());
         removeButton.addActionListener(e -> removeStudent());

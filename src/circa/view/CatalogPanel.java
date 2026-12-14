@@ -7,20 +7,33 @@ import circa.model.Student;
 import circa.service.BookSort;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.Scrollable;
+import javax.swing.SwingConstants;
 
 public class CatalogPanel extends RefreshablePanel {
     private static final int CARD_WIDTH = 220;
-    private static final int EXPAND_HEIGHT = 640;
     private static final int GAP = 10;
+    private static final int SEARCH_MIN_WIDTH = 280;
     private static final int MAX_COLUMNS = 8;
+    private static final int PAGE_SIZE = 12;
+    private static final int SCROLL_STEP = 32;
     private static final String ALL_CATEGORIES = "All Categories";
 
     private final Student student;
@@ -28,15 +41,18 @@ public class CatalogPanel extends RefreshablePanel {
     private final JTextField searchField = new JTextField();
     private final JComboBox<String> categoryBox = new JComboBox<>();
     private final JComboBox<BookSort> sortBox = new JComboBox<>(BookSort.values());
-    private final JPanel cardGrid = new JPanel(new GridLayout(1, 4, GAP, GAP));
+    private final JPanel cardGrid = new JPanel(new GridLayout(0, 4, GAP, GAP));
+    private final JScrollPane scroll;
     private final JPanel pagination = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
     private final DateRangeBar releaseFilter = new DateRangeBar("Release date", () -> runSearch(true));
+    private final JPanel north = new JPanel(new GridBagLayout());
+    private final JLabel filterLabel = new JLabel("Filter by:");
+    private final JLabel sortLabel = new JLabel("Sort by:");
+    private boolean narrowToolbar;
     private final PerformanceLabel performance = new PerformanceLabel();
     private Book[] results = new Book[0];
     private int page = 1;
-    private int pageSize = 4;
     private int columns = 4;
-    private boolean expanded;
     private boolean loading;
 
     public CatalogPanel(Student student, StudentController controller) {
@@ -45,22 +61,27 @@ public class CatalogPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JButton searchButton = new JButton("Search");
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
-        controls.add(categoryBox);
-        controls.add(sortBox);
-        controls.add(searchButton);
-        JPanel toolbar = new JPanel(new BorderLayout(10, 0));
-        toolbar.add(searchField, BorderLayout.CENTER);
-        toolbar.add(controls, BorderLayout.EAST);
+        // One line when there is room; when the window is narrower the search bar gets its own
+        // full-width row so it never shrinks to nothing.
+        searchField.setPreferredSize(new Dimension(SEARCH_MIN_WIDTH, searchField.getPreferredSize().height));
+        searchField.setMinimumSize(new Dimension(SEARCH_MIN_WIDTH, 0));
+        north.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                layoutToolbar();
+            }
+        });
+        layoutToolbar();
 
-        JPanel north = new JPanel(new BorderLayout(5, 5));
-        north.add(toolbar, BorderLayout.NORTH);
-        north.add(releaseFilter, BorderLayout.SOUTH);
+        GridView gridView = new GridView();
+        gridView.add(cardGrid, BorderLayout.NORTH);
+        scroll = new JScrollPane(gridView, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
 
         add(north, BorderLayout.NORTH);
-        add(cardGrid, BorderLayout.CENTER);
-        cardGrid.addComponentListener(new ComponentAdapter() {
+        add(scroll, BorderLayout.CENTER);
+        scroll.getViewport().addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
                 fitGrid();
@@ -71,8 +92,7 @@ public class CatalogPanel extends RefreshablePanel {
         south.add(performance, BorderLayout.SOUTH);
         add(south, BorderLayout.SOUTH);
 
-        searchButton.addActionListener(e -> runSearch(true));
-        searchField.addActionListener(e -> runSearch(true));
+        Widgets.liveSearch(searchField, () -> runSearch(true));
         categoryBox.addActionListener(e -> {
             if (!loading) {
                 runSearch(true);
@@ -83,6 +103,50 @@ public class CatalogPanel extends RefreshablePanel {
                 runSearch(true);
             }
         });
+    }
+
+    private void layoutToolbar() {
+        int others = filterLabel.getPreferredSize().width + categoryBox.getPreferredSize().width
+                + sortLabel.getPreferredSize().width + sortBox.getPreferredSize().width
+                + releaseFilter.getPreferredSize().width + 60;
+        boolean narrow = north.getWidth() > 0 && north.getWidth() < SEARCH_MIN_WIDTH + others;
+        if (north.getComponentCount() > 0 && narrow == narrowToolbar) {
+            return;
+        }
+        narrowToolbar = narrow;
+        north.removeAll();
+        GridBagConstraints c = new GridBagConstraints();
+        c.fill = GridBagConstraints.BOTH;
+        if (narrow) {
+            c.gridx = 0;
+            c.gridy = 0;
+            c.gridwidth = 5;
+            c.weightx = 1;
+            c.insets = new Insets(0, 0, 8, 0);
+            north.add(searchField, c);
+            c.gridy = 1;
+        } else {
+            c.gridy = 0;
+            c.weightx = 1;
+            c.insets = new Insets(0, 0, 0, 12);
+            north.add(searchField, c);
+        }
+        c.weightx = 0;
+        c.gridwidth = 1;
+        c.gridx = GridBagConstraints.RELATIVE;
+        c.insets = new Insets(0, 0, 0, 5);
+        north.add(filterLabel, c);
+        c.insets = new Insets(0, 0, 0, 12);
+        north.add(categoryBox, c);
+        c.insets = new Insets(0, 0, 0, 5);
+        north.add(sortLabel, c);
+        c.insets = new Insets(0, 0, 0, 12);
+        north.add(sortBox, c);
+        c.insets = new Insets(0, 0, 0, 0);
+        c.weightx = narrow ? 1 : 0;
+        north.add(releaseFilter, c);
+        north.revalidate();
+        north.repaint();
     }
 
     @Override
@@ -109,44 +173,44 @@ public class CatalogPanel extends RefreshablePanel {
             page = 1;
         }
         renderPage();
+        if (resetPage) {
+            scrollToTop();
+        }
+    }
+
+    private void scrollToTop() {
+        scroll.getViewport().setViewPosition(new Point(0, 0));
     }
 
     private void fitGrid() {
-        if (cardGrid.getWidth() <= 0 || cardGrid.getHeight() <= 0) {
+        int width = scroll.getViewport().getWidth();
+        int height = scroll.getViewport().getHeight();
+        if (width <= 0 || height <= 0) {
             return;
         }
-        int newColumns = Math.min(MAX_COLUMNS, Math.max(1, (cardGrid.getWidth() + GAP) / (CARD_WIDTH + GAP)));
-        boolean newExpanded = cardGrid.getHeight() >= EXPAND_HEIGHT;
-        if (newColumns == columns && newExpanded == expanded) {
+        int newColumns = Math.min(MAX_COLUMNS, Math.max(1, (width + GAP) / (CARD_WIDTH + GAP)));
+        if (newColumns == columns) {
             return;
         }
-        int firstIndex = (page - 1) * pageSize;
         columns = newColumns;
-        expanded = newExpanded;
-        pageSize = columns;
-        page = firstIndex / pageSize + 1;
-        cardGrid.setLayout(new GridLayout(1, columns, GAP, GAP));
-        renderPage();
+        cardGrid.setLayout(new GridLayout(0, columns, GAP, GAP));
+        cardGrid.revalidate();
+        cardGrid.repaint();
     }
 
     private int totalPages() {
-        return Math.max(1, (results.length + pageSize - 1) / pageSize);
+        return Math.max(1, (results.length + PAGE_SIZE - 1) / PAGE_SIZE);
     }
 
     private void renderPage() {
         page = Math.min(Math.max(page, 1), totalPages());
         cardGrid.removeAll();
-        int start = (page - 1) * pageSize;
-        for (int i = 0; i < pageSize; i++) {
-            int index = start + i;
-            if (index < results.length) {
-                Book book = results[index];
-                CatalogCardPanel card = new CatalogCardPanel(book, e -> BookCardPanel.showDetails(this, book), e -> borrow(book));
-                card.setSynopsisVisible(expanded);
-                cardGrid.add(card);
-            } else {
-                cardGrid.add(new JPanel());
-            }
+        int start = (page - 1) * PAGE_SIZE;
+        int end = Math.min(results.length, start + PAGE_SIZE);
+        for (int index = start; index < end; index++) {
+            Book book = results[index];
+            CatalogCardPanel card = new CatalogCardPanel(book, e -> BookCardPanel.showDetails(this, book), e -> borrow(book));
+            cardGrid.add(card);
         }
         cardGrid.revalidate();
         cardGrid.repaint();
@@ -177,6 +241,7 @@ public class CatalogPanel extends RefreshablePanel {
     private void goToPage(int target) {
         page = target;
         renderPage();
+        scrollToTop();
     }
 
     private boolean holdsBook(Book book) {
@@ -200,5 +265,37 @@ public class CatalogPanel extends RefreshablePanel {
             Messages.info(this, problem);
         }
         runSearch(false);
+    }
+
+    private static final class GridView extends JPanel implements Scrollable {
+        private GridView() {
+            super(new BorderLayout());
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return SCROLL_STEP;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return orientation == SwingConstants.VERTICAL ? Math.max(SCROLL_STEP, visible.height - SCROLL_STEP)
+                    : visible.width;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 }

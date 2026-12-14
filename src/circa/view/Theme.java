@@ -6,8 +6,10 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Window;
 import javax.swing.AbstractButton;
@@ -26,6 +28,7 @@ import javax.swing.plaf.ComponentUI;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicComboBoxUI;
+import javax.swing.plaf.basic.BasicGraphicsUtils;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
@@ -312,6 +315,16 @@ public final class Theme {
         }
 
         @Override
+        protected void paintText(Graphics g, JComponent c, Rectangle textRect, String text) {
+            AbstractButton b = (AbstractButton) c;
+            g.setFont(b.getFont());
+            FontMetrics metrics = g.getFontMetrics();
+            g.setColor(b.getModel().isEnabled() ? b.getForeground() : UIManager.getColor("Button.disabledText"));
+            BasicGraphicsUtils.drawStringUnderlineCharAt(g, text, b.getDisplayedMnemonicIndex(),
+                    textRect.x + getTextShiftOffset(), textRect.y + metrics.getAscent() + getTextShiftOffset());
+        }
+
+        @Override
         protected void paintButtonPressed(Graphics g, AbstractButton b) {
             if (b.isContentAreaFilled()) {
                 g.setColor(buttonPressed());
@@ -344,6 +357,16 @@ public final class Theme {
         public java.awt.Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
                                                                 boolean focused, int row, int column) {
             super.getTableCellRendererComponent(table, value, false, false, row, column);
+            String text = value == null ? "" : value.toString();
+            if (table.getRowSorter() != null) {
+                int modelColumn = table.convertColumnIndexToModel(column);
+                for (javax.swing.RowSorter.SortKey key : table.getRowSorter().getSortKeys()) {
+                    if (key.getColumn() == modelColumn && key.getSortOrder() != javax.swing.SortOrder.UNSORTED) {
+                        text += key.getSortOrder() == javax.swing.SortOrder.ASCENDING ? "  \u25B2" : "  \u25BC";
+                    }
+                }
+            }
+            setText(text);
             setHorizontalAlignment(SwingConstants.LEFT);
             setOpaque(true);
             setBackground(tableHeader());

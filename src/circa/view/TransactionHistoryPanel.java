@@ -5,6 +5,7 @@ import circa.model.Student;
 import circa.model.Transaction;
 import circa.service.TransactionSort;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -20,6 +21,7 @@ public class TransactionHistoryPanel extends RefreshablePanel {
     private final StudentController controller;
     private final JComboBox<TransactionSort> sortBox = new JComboBox<>(TransactionSort.values());
     private final DefaultTableModel model = Widgets.readOnlyModel("Transaction ID", "Type", "Book", "Date");
+    private final JTable table = new JTable(model);
     private final JLabel cursorLabel = new JLabel();
     private final PerformanceLabel performance = new PerformanceLabel();
 
@@ -29,10 +31,24 @@ public class TransactionHistoryPanel extends RefreshablePanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Sort by:"));
-        top.add(sortBox);
-        top.add(performance);
+        Widgets.sortable(table);
+
+        // Sort controls on the left (wide enough to read "Newest first"), performance info on the right.
+        sortBox.setPreferredSize(new Dimension(190, Math.max(32, sortBox.getPreferredSize().height)));
+        JPanel sortControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        sortControls.setOpaque(false);
+        sortControls.add(new JLabel("Sort by:"));
+        sortControls.add(sortBox);
+
+        JPanel statsHolder = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        statsHolder.setOpaque(false);
+        statsHolder.add(performance);
+
+        JPanel top = new JPanel(new BorderLayout(20, 0));
+        top.setOpaque(false);
+        top.setBorder(BorderFactory.createEmptyBorder(2, 0, 6, 0));
+        top.add(sortControls, BorderLayout.WEST);
+        top.add(statsHolder, BorderLayout.CENTER);
 
         JButton previous = new JButton("< Previous");
         JButton next = new JButton("Next >");
@@ -43,7 +59,7 @@ public class TransactionHistoryPanel extends RefreshablePanel {
         navigation.add(cursorLabel);
 
         add(top, BorderLayout.NORTH);
-        add(new JScrollPane(new JTable(model)), BorderLayout.CENTER);
+        add(new JScrollPane(table), BorderLayout.CENTER);
         add(navigation, BorderLayout.SOUTH);
 
         sortBox.addActionListener(e -> loadTable());

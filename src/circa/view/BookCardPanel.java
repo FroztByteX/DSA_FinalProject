@@ -22,11 +22,19 @@ public class BookCardPanel extends JPanel implements Themed {
     private final JPanel synopsisPanel = new JPanel(new BorderLayout(0, 4));
 
     public BookCardPanel(Book book) {
+        this(book, false);
+    }
+
+    public BookCardPanel(Book book, boolean compact) {
+        this(book, compact, compact ? 116 : 150, compact ? 140 : 180);
+    }
+
+    public BookCardPanel(Book book, boolean compact, int coverWidth, int coverHeight) {
         setLayout(new BorderLayout(5, 8));
         applyTheme();
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setToolTipText("Click to see the book details");
-        add(Widgets.cover(book.getCoverPath(), 150, 180), BorderLayout.NORTH);
+        add(Widgets.cover(book.getCoverPath(), coverWidth, coverHeight), BorderLayout.NORTH);
 
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 4));
         info.setOpaque(false);
@@ -35,7 +43,9 @@ public class BookCardPanel extends JPanel implements Themed {
         info.add(title);
         info.add(new JLabel(book.getAuthor()));
         info.add(new JLabel("Category: " + book.getCategory()));
-        info.add(new JLabel("Released: " + released(book)));
+        if (!compact) {
+            info.add(new JLabel("Released: " + released(book)));
+        }
         info.add(new JLabel("Status: " + book.getStatus()
                 + " (" + book.getAvailableCopies() + "/" + book.getTotalCopies() + ")"));
 
@@ -53,6 +63,7 @@ public class BookCardPanel extends JPanel implements Themed {
         synopsisText.setCaretPosition(0);
         JScrollPane synopsisScroll = new JScrollPane(synopsisText);
         synopsisScroll.setBorder(BorderFactory.createEmptyBorder());
+        synopsisScroll.setPreferredSize(new java.awt.Dimension(0, 120));
         synopsisScroll.setOpaque(false);
         synopsisScroll.getViewport().setOpaque(false);
         synopsisPanel.setOpaque(false);

@@ -14,6 +14,7 @@ public class DateRangeBar extends JPanel {
 
     public DateRangeBar(String caption, Runnable onChange) {
         super(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        ((FlowLayout) getLayout()).setAlignOnBaseline(true);
         this.onChange = onChange;
         JButton clear = new JButton("Clear");
         add(new JLabel(caption));

@@ -1,7 +1,9 @@
 package circa.view;
 
+import circa.controller.Result;
 import circa.controller.StudentController;
 import circa.model.Book;
+import circa.model.BorrowRequest;
 import circa.model.Student;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -25,10 +27,18 @@ import javax.swing.SwingUtilities;
 public class BorrowRequestDialog extends JDialog {
     private final JTextArea purposeArea = new JTextArea(4, 30);
     private final JCheckBox agreeBox = new JCheckBox("I will return the book on or before the due date.");
-    private String purpose;
+    private final Student student;
+    private final Book book;
+    private final StudentController controller;
+    private Result<BorrowRequest> result;
 
-    private BorrowRequestDialog(Window owner, Student student, Book book, int loanDays, int maxPurposeLength) {
+    private BorrowRequestDialog(Window owner, Student student, Book book, StudentController controller) {
         super(owner, "Borrow Request Form", ModalityType.APPLICATION_MODAL);
+        this.student = student;
+        this.book = book;
+        this.controller = controller;
+        int loanDays = controller.loanDays();
+        int maxPurposeLength = controller.maxPurposeLength();
         purposeArea.setLineWrap(true);
         purposeArea.setWrapStyleWord(true);
 
@@ -87,31 +97,32 @@ public class BorrowRequestDialog extends JDialog {
     }
 
     private void submit() {
-        if (purposeArea.getText().isBlank()) {
+        String text = purposeArea.getText().trim();
+        if (text.isEmpty()) {
             Messages.info(this, "Please write why you need the book.");
+            purposeArea.requestFocusInWindow();
             return;
         }
         if (!agreeBox.isSelected()) {
             Messages.info(this, "Please tick the box to confirm you will return the book on time.");
             return;
         }
-        purpose = purposeArea.getText().trim();
+        Result<BorrowRequest> attempt = controller.submitBorrowRequest(student, book.getId(), text);
+        if (!attempt.isSuccess()) {
+            Messages.show(this, attempt);
+            purposeArea.requestFocusInWindow();
+            return;
+        }
+        result = attempt;
         dispose();
     }
 
-      
     public static void open(Component parent, Student student, StudentController controller, Book book) {
-        String purpose = ask(parent, student, book, controller.loanDays(), controller.maxPurposeLength());
-        if (purpose != null) {
-            Messages.show(parent, controller.submitBorrowRequest(student, book.getId(), purpose));
-        }
-    }
-
-      
-    private static String ask(Component parent, Student student, Book book, int loanDays, int maxPurposeLength) {
         BorrowRequestDialog dialog = new BorrowRequestDialog(SwingUtilities.getWindowAncestor(parent), student, book,
-                loanDays, maxPurposeLength);
+                controller);
         dialog.setVisible(true);
-        return dialog.purpose;
+        if (dialog.result != null) {
+            Messages.show(parent, dialog.result);
+        }
     }
 }

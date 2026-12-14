@@ -21,6 +21,7 @@ public class MyBorrowedPanel extends RefreshablePanel {
     private final DefaultTableModel historyModel =
             Widgets.readOnlyModel("Book Title", "Borrow Date", "Return Date", "Status", "Details");
     private final JTable borrowedTable = new JTable(borrowedModel);
+    private final JTable historyTable = new JTable(historyModel);
     private BorrowRecord[] borrowedRows = new BorrowRecord[0];
 
     public MyBorrowedPanel(Student student, StudentController controller) {
@@ -28,6 +29,9 @@ public class MyBorrowedPanel extends RefreshablePanel {
         this.controller = controller;
         setLayout(new GridLayout(2, 1, 10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        Widgets.sortable(borrowedTable);
+        Widgets.sortable(historyTable);
 
         JButton returnButton = new JButton("Return Book");
         returnButton.addActionListener(e -> returnSelected());
@@ -38,7 +42,7 @@ public class MyBorrowedPanel extends RefreshablePanel {
 
         JPanel history = new JPanel(new BorderLayout());
         history.setBorder(BorderFactory.createTitledBorder("Borrowing History"));
-        history.add(new JScrollPane(new JTable(historyModel)), BorderLayout.CENTER);
+        history.add(new JScrollPane(historyTable), BorderLayout.CENTER);
 
         add(borrowed);
         add(history);
@@ -50,7 +54,7 @@ public class MyBorrowedPanel extends RefreshablePanel {
             Messages.info(this, "Select a borrowed book first.");
             return;
         }
-        Messages.show(this, controller.returnBook(borrowedRows[row].getId()));
+        Messages.show(this, controller.returnBook(borrowedRows[borrowedTable.convertRowIndexToModel(row)].getId()));
         refresh();
     }
 

@@ -10,16 +10,49 @@ import java.nio.file.Paths;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
+import javax.swing.table.TableRowSorter;
 
 public final class Widgets {
     private static final String[] LOGO_FOLDERS = {"images", "../images", "CIRCA/images"};
     private static final String[] LOGO_NAMES = {"logo.png", "logo.jpg", "logo.jpeg"};
     private static final String[] DARK_LOGO_NAMES = {"logo_dark.png", "CIRCA_Logo_Dark.png"};
+    private static final int SEARCH_DELAY = 250;
     private static boolean warned;
 
     private Widgets() {
+    }
+
+    public static void liveSearch(JTextField field, Runnable search) {
+        Timer timer = new Timer(SEARCH_DELAY, e -> search.run());
+        timer.setRepeats(false);
+        field.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                timer.restart();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                timer.restart();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                timer.restart();
+            }
+        });
+        field.addActionListener(e -> {
+            timer.stop();
+            search.run();
+        });
     }
 
     private static ImageIcon loadLogo() {
@@ -145,6 +178,47 @@ public final class Widgets {
         JLabel label = new PlaceholderLabel();
         fixSize(label, width, height);
         return label;
+    }
+
+    /** Makes every column of the table sortable by clicking its header (numbers, dates and text). */
+    public static void sortable(JTable table) {
+        TableRowSorter<TableModel> sorter = new TableRowSorter<>(table.getModel());
+        for (int column = 0; column < table.getModel().getColumnCount(); column++) {
+            sorter.setComparator(column, Widgets::compareCells);
+        }
+        table.setRowSorter(sorter);
+        if (table.getTableHeader() != null) {
+            table.getTableHeader().setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            table.getTableHeader().setToolTipText("Click a column to sort");
+        }
+    }
+
+    private static int compareCells(Object first, Object second) {
+        if (first instanceof Number && second instanceof Number) {
+            return Double.compare(((Number) first).doubleValue(), ((Number) second).doubleValue());
+        }
+        String a = first == null ? "" : first.toString().trim();
+        String b = second == null ? "" : second.toString().trim();
+        if (a.isEmpty() || b.isEmpty()) {
+            return a.isEmpty() == b.isEmpty() ? 0 : a.isEmpty() ? 1 : -1;
+        }
+        java.time.LocalDate dateA = parseDate(a);
+        java.time.LocalDate dateB = parseDate(b);
+        if (dateA != null && dateB != null) {
+            return dateA.compareTo(dateB);
+        }
+        return a.compareToIgnoreCase(b);
+    }
+
+    private static java.time.LocalDate parseDate(String text) {
+        if (text.length() != 10 || text.charAt(2) != '/') {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(text, java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
     }
 
     public static JLabel hint(String text) {

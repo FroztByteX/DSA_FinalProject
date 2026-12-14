@@ -16,22 +16,40 @@ import javax.swing.JPanel;
 public class DashboardPanel extends RefreshablePanel {
     private static final int CARD_WIDTH = 210;
     private static final int GAP = 16;
-    private static final int MAX_RECENT = 8;
+    private static final int DEFAULT_CARD_HEIGHT = 340;
+    private static final int DEFAULT_COMPACT_HEIGHT = 270;
+    private static final int SYNOPSIS_EXTRA = 130;
 
     private final Student student;
     private final StudentController controller;
     private final Banner banner = new Banner();
-    private final StatCard availableCard = new StatCard("Available Books", Theme.GOLD);
-    private final StatCard borrowedCard = new StatCard("Currently Borrowed", Theme.SKY);
-    private final StatCard dueTodayCard = new StatCard("Due Today", Theme.AMBER);
-    private final StatCard overdueCard = new StatCard("Overdue Books", Theme.ALERT);
-    private final StatCard pendingCard = new StatCard("Pending Requests", Theme.VIOLET);
-    private int recentCount = 4;
+    private final StatCard availableCard = new StatCard("Available Books", Theme.GOLD, StatCard.Icon.BOOKS);
+    private final StatCard borrowedCard = new StatCard("Currently Borrowed", Theme.SKY, StatCard.Icon.BOOKMARK);
+    private final StatCard dueTodayCard = new StatCard("Due Today", Theme.AMBER, StatCard.Icon.CLOCK);
+    private final StatCard overdueCard = new StatCard("Overdue Books", Theme.ALERT, StatCard.Icon.WARNING);
+    private final StatCard pendingCard = new StatCard("Pending Requests", Theme.VIOLET, StatCard.Icon.HOURGLASS);
+    private int recentCols = 4;
+    private int recentRows = 1;
+    private boolean showSynopsis;
+    private boolean compact;
+    private int cardHeight;
+    private int compactHeight;
     private final JPanel recentGrid = new JPanel(new GridLayout(1, 4, GAP, GAP));
+    private final JPanel holder = new JPanel(new BorderLayout());
 
-    public DashboardPanel(Student student, StudentController controller) {
+    public DashboardPanel(Student student, StudentController controller, Navigator navigator) {
         this.student = student;
         this.controller = controller;
+        availableCard.setHint("Ready to borrow");
+        borrowedCard.setCompactCaption("Borrowed");
+        pendingCard.setCompactCaption("Pending");
+        borrowedCard.setAction("Open My Borrowed Books", () -> navigator.navigateTo(StudentFrame.MY_BORROWED));
+        dueTodayCard.setAction("Open My Borrowed Books to return what is due today",
+                () -> navigator.navigateTo(StudentFrame.MY_BORROWED));
+        overdueCard.setAction("Open My Borrowed Books to return overdue books",
+                () -> navigator.navigateTo(StudentFrame.MY_BORROWED));
+        pendingCard.setAction("Open Borrow Books to follow your requests",
+                () -> navigator.navigateTo(StudentFrame.BORROW));
         setLayout(new BorderLayout(0, 18));
         setBorder(BorderFactory.createEmptyBorder(8, 10, 10, 10));
 
@@ -54,14 +72,13 @@ public class DashboardPanel extends RefreshablePanel {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 18f));
         Theme.tint(heading, null, Theme.Role.HEADING);
         heading.setBorder(BorderFactory.createEmptyBorder(0, 2, 10, 0));
-        JPanel holder = new JPanel(new BorderLayout());
         holder.setOpaque(false);
         recentGrid.setOpaque(false);
-        holder.add(recentGrid, BorderLayout.NORTH);
+        holder.add(recentGrid, BorderLayout.CENTER);
         recent.add(heading, BorderLayout.NORTH);
         recent.add(holder, BorderLayout.CENTER);
 
-        recentGrid.addComponentListener(new ComponentAdapter() {
+        holder.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
                 fitRecent();
@@ -98,35 +115,82 @@ public class DashboardPanel extends RefreshablePanel {
     public void refresh() {
         banner.setTitle("Welcome back, " + student.getName() + "!");
         availableCard.setValue(String.valueOf(controller.totalAvailableCopies()));
-        borrowedCard.setValue(controller.activeLoanCount(student) + " / " + controller.maxActiveLoans());
+        int active = controller.activeLoanCount(student);
+        int slotsLeft = Math.max(0, controller.maxActiveLoans() - active);
+        borrowedCard.setValue(active + " / " + controller.maxActiveLoans());
+        borrowedCard.setHint(slotsLeft == 0 ? "Limit reached" : slotsLeft + (slotsLeft == 1 ? " slot left" : " slots left"));
+        borrowedCard.setTone(slotsLeft == 0 ? StatCard.Tone.ATTENTION : StatCard.Tone.NORMAL);
         BorrowRecord[] dueToday = controller.dueToday(student);
         int overdue = controller.overdueCount(student);
+        int pending = controller.pendingRequestCount(student);
         dueTodayCard.setValue(String.valueOf(dueToday.length));
+        dueTodayCard.setHint(dueToday.length == 0 ? "Nothing due" : "Return today");
+        dueTodayCard.setTone(dueToday.length == 0 ? StatCard.Tone.CALM : StatCard.Tone.ATTENTION);
         overdueCard.setValue(String.valueOf(overdue));
-        pendingCard.setValue(String.valueOf(controller.pendingRequestCount(student)));
+        overdueCard.setHint(overdue == 0 ? "All on time" : "Return now");
+        overdueCard.setTone(overdue == 0 ? StatCard.Tone.CALM : StatCard.Tone.ATTENTION);
+        pendingCard.setValue(String.valueOf(pending));
+        pendingCard.setHint(pending == 0 ? "None waiting" : "In review");
+        pendingCard.setTone(pending == 0 ? StatCard.Tone.CALM : StatCard.Tone.NORMAL);
         banner.setMessage(message(dueToday, overdue));
 
         renderRecent();
     }
 
+    private void measureCards() {
+        if (cardHeight != 0) {
+            return;
+        }
+        Book[] sample = controller.recentBooks(1);
+        if (sample.length == 0) {
+            cardHeight = DEFAULT_CARD_HEIGHT;
+            compactHeight = DEFAULT_COMPACT_HEIGHT;
+            return;
+        }
+        cardHeight = new BookCardPanel(sample[0]).getPreferredSize().height;
+        compactHeight = new BookCardPanel(sample[0], true).getPreferredSize().height;
+    }
+
+    private static int rowsThatFit(int available, int height) {
+        return Math.max(1, (available + GAP) / (height + GAP));
+    }
+
     private void fitRecent() {
-        if (recentGrid.getWidth() <= 0) {
+        if (holder.getWidth() <= 0 || holder.getHeight() <= 0) {
             return;
         }
-        int count = Math.min(MAX_RECENT, Math.max(1, (recentGrid.getWidth() + GAP) / (CARD_WIDTH + GAP)));
-        if (count == recentCount) {
+        measureCards();
+        int cols = Math.max(1, (holder.getWidth() + GAP) / (CARD_WIDTH + GAP));
+        int available = holder.getHeight();
+        int fullRows = rowsThatFit(available, cardHeight);
+        int compactRows = rowsThatFit(available, compactHeight);
+        boolean useCompact = compactRows > fullRows;
+        int rows = useCompact ? compactRows : fullRows;
+        int spare = (available - (rows - 1) * GAP) / rows - (useCompact ? compactHeight : cardHeight);
+        boolean synopsis = !useCompact && spare >= SYNOPSIS_EXTRA;
+        if (cols == recentCols && rows == recentRows && synopsis == showSynopsis && useCompact == compact) {
             return;
         }
-        recentCount = count;
-        recentGrid.setLayout(new GridLayout(1, recentCount, GAP, GAP));
+        recentCols = cols;
+        recentRows = rows;
+        showSynopsis = synopsis;
+        compact = useCompact;
+        recentGrid.setLayout(new GridLayout(recentRows, recentCols, GAP, GAP));
         renderRecent();
     }
 
     private void renderRecent() {
         recentGrid.removeAll();
-        Book[] recent = controller.recentBooks(recentCount);
-        for (int i = 0; i < recentCount; i++) {
-            recentGrid.add(i < recent.length ? new BookCardPanel(recent[i]) : new JPanel());
+        int slots = recentRows * recentCols;
+        Book[] recent = controller.recentBooks(slots);
+        for (int i = 0; i < slots; i++) {
+            if (i < recent.length) {
+                BookCardPanel card = new BookCardPanel(recent[i], compact);
+                card.setSynopsisVisible(showSynopsis);
+                recentGrid.add(card);
+            } else {
+                recentGrid.add(new JPanel());
+            }
         }
         recentGrid.revalidate();
         recentGrid.repaint();

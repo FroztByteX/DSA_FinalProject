@@ -29,11 +29,11 @@ public class AdminDashboardPanel extends RefreshablePanel {
     private final Librarian librarian;
     private final AdminController controller;
     private final Banner banner = new Banner();
-    private final StatCard booksCard = new StatCard("Book Titles", Theme.GOLD);
-    private final StatCard studentsCard = new StatCard("Registered Students", Theme.SKY);
-    private final StatCard loansCard = new StatCard("Active Loans", Theme.VIOLET);
-    private final StatCard overdueCard = new StatCard("Overdue Loans", Theme.ALERT);
-    private final StatCard pendingCard = new StatCard("Pending Requests", Theme.AMBER);
+    private final StatCard booksCard = new StatCard("Book Titles", Theme.GOLD, StatCard.Icon.BOOKS);
+    private final StatCard studentsCard = new StatCard("Registered Students", Theme.SKY, StatCard.Icon.PERSON);
+    private final StatCard loansCard = new StatCard("Active Loans", Theme.VIOLET, StatCard.Icon.BOOKMARK);
+    private final StatCard overdueCard = new StatCard("Overdue Loans", Theme.ALERT, StatCard.Icon.WARNING);
+    private final StatCard pendingCard = new StatCard("Pending Requests", Theme.AMBER, StatCard.Icon.HOURGLASS);
     private final DefaultTableModel requestModel =
             Widgets.readOnlyModel("Request", "Student", "Book", "Requested");
     private final DefaultTableModel dueModel =

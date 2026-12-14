@@ -27,7 +27,9 @@ import java.util.regex.Pattern;
 final class SampleBooks {
     private static final Path MARKER = Paths.get("data", "library_books_v2.txt");
     private static final Path COVERS_MARKER = Paths.get("data", "library_covers_done.txt");
-    private static final int COPIES = 3;
+    private static final int MIN_COPIES = 2;
+    private static final int MAX_COPIES = 8;
+    private static final java.util.Random RANDOM = new java.util.Random();
 
     private static final String[][] BOOKS = {
         {"S001", "Noli Me Tangere", "Jose Rizal", "9780142437629", "Filipino Classics", "1887-03-29",
@@ -350,7 +352,8 @@ final class SampleBooks {
                 LocalDate released = LocalDate.parse(b[5]);
                 Book existing = controller.findBook(b[0]);
                 if (existing == null) {
-                    Result<Void> added = controller.addBook(b[0], b[1], b[2], b[3], b[4], COPIES, released);
+                    int total = MIN_COPIES + RANDOM.nextInt(MAX_COPIES - MIN_COPIES + 1);
+                    Result<Void> added = controller.addBook(b[0], b[1], b[2], b[3], b[4], total, released);
                     if (!added.isSuccess()) {
                         System.err.println("Could not add " + b[1] + ": " + added.getMessage());
                         continue;

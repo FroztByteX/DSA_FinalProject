@@ -13,7 +13,7 @@ public class StudentFrame extends BaseFrame {
     public StudentFrame(Student student, StudentController controller, Runnable onLogout) {
         super("Student", student, 1200, 760, onLogout);
 
-        register(DASHBOARD, "Your library at a glance", new DashboardPanel(student, controller));
+        register(DASHBOARD, "Your library at a glance", new DashboardPanel(student, controller, this));
         register(CATALOG, "Search, filter and discover books", new CatalogPanel(student, controller));
         register(BORROW, "Your borrow requests and reservations", new BorrowBooksPanel(student, controller));
         register(MY_BORROWED, "Books you have now and your borrowing history", new MyBorrowedPanel(student, controller));
