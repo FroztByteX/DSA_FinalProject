@@ -130,14 +130,9 @@ public class LoginFrame extends JFrame {
     }
     
     private static void styleButton(JButton button) {
-        button.setBackground(Color.WHITE);
-        button.setForeground(Theme.NAVY);
-        button.setBorder(BorderFactory.createLineBorder(Theme.NAVY));
-        button.setBorderPainted(true);
+        button.setBackground(Theme.NAVY);
         button.setFont(button.getFont().deriveFont(Font.BOLD));
         button.setFocusPainted(false);
-        button.getModel().addChangeListener(e -> 
-            button.setForeground(button.getModel().isPressed() ? Color.WHITE : Theme.NAVY));
     }
 
     private void attemptLogin() {
