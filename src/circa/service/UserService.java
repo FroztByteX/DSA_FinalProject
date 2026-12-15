@@ -56,6 +56,25 @@ public class UserService {
         store.save();
     }
 
+    public void changePassword(String studentId, String currentPassword, String newPassword)
+            throws LibraryException {
+        if (studentId == null || studentId.isBlank() || currentPassword == null || currentPassword.isEmpty()) {
+            throw new LibraryException("Enter your student ID and current password.");
+        }
+        Student student = users.findStudent(studentId.trim());
+        if (student == null || !student.checkPassword(currentPassword)) {
+            throw new LibraryException("Invalid student ID or current password.");
+        }
+        if (newPassword == null || newPassword.length() < 4) {
+            throw new LibraryException("The new password needs at least 4 characters.");
+        }
+        if (newPassword.equals(currentPassword)) {
+            throw new LibraryException("The new password must be different from the current password.");
+        }
+        student.changePassword(newPassword);
+        store.save();
+    }
+
     public void removeStudent(String studentId) throws LibraryException {
         Student student = users.findStudent(studentId);
         if (student == null) {

@@ -99,8 +99,7 @@ public class LoginFrame extends JFrame {
 
         loginButton.addActionListener(e -> attemptLogin());
         passwordField.addActionListener(e -> attemptLogin());
-        forgotButton.addActionListener(e -> Messages.info(this,
-                "Please ask a librarian to reset your password."));
+        forgotButton.addActionListener(e -> new ForgotPasswordDialog(this, controller).setVisible(true));
         registerButton.addActionListener(e -> attemptRegister());
 
         setMinimumSize(new Dimension(440, 640));

@@ -21,6 +21,15 @@ public class AuthController {
         }
     }
 
+    public Result<Void> changePassword(String studentId, String currentPassword, String newPassword) {
+        try {
+            userService.changePassword(studentId, currentPassword, newPassword);
+            return Result.ok("Password changed successfully.", null);
+        } catch (LibraryException e) {
+            return Result.fail(e.getMessage());
+        }
+    }
+
     public Result<Student> register(String id, String name, String password) {
         try {
             Student student = userService.registerStudent(id, name, password);
