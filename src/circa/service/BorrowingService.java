@@ -81,7 +81,6 @@ public class BorrowingService {
         return null;
     }
 
-      
     private String borrowProblem(Student student, Book book) {
         if (activeLoan(student, book) != null) {
             return "You already borrowed this book.";
@@ -99,7 +98,6 @@ public class BorrowingService {
         return null;
     }
 
-      
     public BorrowRecord borrow(String studentId, String bookId) throws LibraryException {
         return borrow(requireStudent(studentId), requireBook(bookId), null);
     }
@@ -128,8 +126,6 @@ public class BorrowingService {
         return record;
     }
 
-    
-
     private BorrowRequest requireRequest(int requestId) throws LibraryException {
         BorrowRequest request = requests.findById(requestId);
         if (request == null) {
@@ -138,7 +134,6 @@ public class BorrowingService {
         return request;
     }
 
-      
     public void checkBorrowRequest(String studentId, String bookId) throws LibraryException {
         Student student = requireStudent(studentId);
         Book book = requireBook(bookId);
@@ -174,7 +169,6 @@ public class BorrowingService {
         return request;
     }
 
-      
     public BorrowRecord approveRequest(int requestId) throws LibraryException {
         BorrowRequest request = requireRequest(requestId);
         if (!request.isPending()) {
@@ -228,7 +222,6 @@ public class BorrowingService {
         return requests.findByStatus(RequestStatus.PENDING).size();
     }
 
-      
     public BorrowRequest[] requests(RequestStatus status) {
         return sortRequests(requests.findByStatus(status), status == RequestStatus.PENDING);
     }
@@ -330,10 +323,6 @@ public class BorrowingService {
         return count;
     }
 
-    public int countDueToday(String studentId) {
-        return dueTodayOf(studentId).length;
-    }
-
     public BorrowRecord[] dueTodayOf(String studentId) {
         MyLinkedList<BorrowRecord> result = new MyLinkedList<>();
         LocalDate today = LocalDate.now();
@@ -345,10 +334,6 @@ public class BorrowingService {
         return sortRecords(result, RecordSort.OLDEST);
     }
 
-     
-
-
- 
     public String borrowRestriction(String studentId) {
         int overdue = countOverdue(studentId);
         if (overdue > 0) {
@@ -399,24 +384,17 @@ public class BorrowingService {
         return sortRecords(result, sort);
     }
 
-    public BorrowRecord[] allActiveRecords(RecordSort sort) {
-        return sortRecords(records.findActive(), sort);
-    }
-
-      
     public BorrowRecord[] allRecords(RecordSort sort, RecordDateField field, LocalDate from, LocalDate to,
                                      boolean dueTodayOnly) {
         return sortRecords(filterRecords(records.findAll(), field, from, to, dueTodayOnly), sort);
     }
 
-      
     public BorrowRecord[] activeRecords(RecordSort sort, LocalDate dueFrom, LocalDate dueTo,
                                         boolean dueTodayOnly) {
         return sortRecords(filterRecords(records.findActive(), RecordDateField.DUE, dueFrom, dueTo, dueTodayOnly),
                 sort);
     }
 
-      
     public BorrowRecord[] searchActiveRecords(String keyword, RecordSort sort, LocalDate dueFrom, LocalDate dueTo,
                                               boolean dueTodayOnly) {
         String key = keyword == null ? "" : keyword.trim().toLowerCase();

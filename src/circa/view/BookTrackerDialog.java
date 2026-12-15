@@ -20,7 +20,6 @@ import javax.swing.JTextArea;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 
-  
 public class BookTrackerDialog extends JDialog {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm:ss a");
 

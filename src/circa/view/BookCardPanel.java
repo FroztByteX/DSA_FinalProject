@@ -16,7 +16,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-  
 public class BookCardPanel extends JPanel implements Themed {
     private boolean hovered;
     private final JPanel synopsisPanel = new JPanel(new BorderLayout(0, 4));
@@ -49,7 +48,6 @@ public class BookCardPanel extends JPanel implements Themed {
         info.add(new JLabel("Status: " + book.getStatus()
                 + " (" + book.getAvailableCopies() + "/" + book.getTotalCopies() + ")"));
 
-        
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
         top.add(info, BorderLayout.NORTH);

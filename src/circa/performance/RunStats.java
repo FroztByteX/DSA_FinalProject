@@ -2,7 +2,6 @@ package circa.performance;
 
 import java.util.Locale;
 
-  
 public final class RunStats {
     private static final RunStats NONE = new RunStats("", null, -1, 0, 0, true, false);
 
@@ -25,21 +24,8 @@ public final class RunStats {
         this.measured = measured;
     }
 
-      
     public static RunStats none() {
         return NONE;
-    }
-
-    public boolean isMeasured() {
-        return measured;
-    }
-
-    public String getOperation() {
-        return operation;
-    }
-
-    public long getNanos() {
-        return nanos;
     }
 
     public long getBytes() {
@@ -68,7 +54,6 @@ public final class RunStats {
         return exactMemory ? size : "~" + size;
     }
 
-      
     public String summary() {
         if (!measured) {
             return "Time: - | Memory: -";
@@ -84,7 +69,6 @@ public final class RunStats {
         return line.toString();
     }
 
-      
     public String details() {
         if (!measured) {
             return "Run a search, sort or filter to see how long it takes and how much memory it uses.";

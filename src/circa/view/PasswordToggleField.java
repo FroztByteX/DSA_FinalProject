@@ -40,10 +40,6 @@ public class PasswordToggleField extends JPanel implements Themed {
         applyTheme();
     }
 
-    public JPasswordField getField() {
-        return field;
-    }
-
     private void refresh() {
         field.setEchoChar(visible ? (char) 0 : hiddenEchoChar);
         toggle.setIcon(new EyeIcon(visible));

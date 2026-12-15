@@ -2,7 +2,6 @@ package circa.model;
 
 import java.time.LocalDate;
 
-  
 public class BorrowRequest {
     private final int id;
     private final Book book;
@@ -69,14 +68,12 @@ public class BorrowRequest {
         decide(RequestStatus.CANCELLED, date, "");
     }
 
-      
     public void reopen() {
         status = RequestStatus.PENDING;
         decisionDate = null;
         decisionNote = "";
     }
 
-      
     public void restore(RequestStatus savedStatus, LocalDate date, String note) {
         status = savedStatus;
         decisionDate = date;

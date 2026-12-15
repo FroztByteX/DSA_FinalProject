@@ -14,7 +14,6 @@ public final class DateParser {
     private DateParser() {
     }
 
-      
     public static LocalDate parseDate(String text) throws LibraryException {
         String value = text == null ? "" : text.trim();
         if (value.isEmpty()) {
@@ -23,32 +22,6 @@ public final class DateParser {
         LocalDate date = tryFullDate(value);
         if (date == null) {
             throw new LibraryException("Enter the date as " + FORMAT_HINT + " (for example 03/15/2024).");
-        }
-        return date;
-    }
-
-      
-    public static LocalDate parseRangeStart(String text) throws LibraryException {
-        return parseRange(text, true);
-    }
-
-      
-    public static LocalDate parseRangeEnd(String text) throws LibraryException {
-        return parseRange(text, false);
-    }
-
-    private static LocalDate parseRange(String text, boolean start) throws LibraryException {
-        String value = text == null ? "" : text.trim();
-        if (value.isEmpty()) {
-            return null;
-        }
-        if (value.matches("\\d{4}")) {
-            int year = Integer.parseInt(value);
-            return start ? LocalDate.of(year, 1, 1) : LocalDate.of(year, 12, 31);
-        }
-        LocalDate date = tryFullDate(value);
-        if (date == null) {
-            throw new LibraryException("Enter a date as " + FORMAT_HINT + " (for example 03/15/2024) or just a year (2024).");
         }
         return date;
     }
@@ -64,7 +37,6 @@ public final class DateParser {
         }
     }
 
-      
     public static boolean inRange(LocalDate value, LocalDate from, LocalDate to) {
         if (from == null && to == null) {
             return true;

@@ -109,7 +109,6 @@ public class BorrowBooksPanel extends RefreshablePanel {
         bookPreview.setFont(bookPreview.getFont().deriveFont(Font.BOLD, 13f));
         entry.add(bookPreview);
 
-
         JPanel body = new JPanel(new BorderLayout(0, 8));
         body.setOpaque(false);
         body.add(titles, BorderLayout.NORTH);

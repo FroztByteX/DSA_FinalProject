@@ -144,7 +144,6 @@ public final class Widgets {
         label.setMaximumSize(size);
     }
 
-      
     public static JLabel cover(String path, int width, int height) {
         ImageIcon icon = path.isEmpty() ? null : new ImageIcon(path);
         if (icon == null || icon.getIconWidth() <= 0) {

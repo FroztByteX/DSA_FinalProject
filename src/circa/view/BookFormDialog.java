@@ -117,7 +117,6 @@ public class BookFormDialog extends JDialog {
         preview.repaint();
     }
 
-      
     public java.io.File getChosenCover() {
         return chosenCover;
     }

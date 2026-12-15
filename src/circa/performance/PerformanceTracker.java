@@ -3,11 +3,9 @@ package circa.performance;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
-  
 public final class PerformanceTracker {
     private RunStats last = RunStats.none();
 
-      
     public <T> T measure(String operation, Supplier<T> action, ToIntFunction<T> count) {
         return measure(operation, null, action, count);
     }

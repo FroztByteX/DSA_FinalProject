@@ -89,7 +89,6 @@ public class UserService {
         store.save();
     }
 
-      
     public Student[] searchStudents(String keyword) {
         String key = keyword == null ? "" : keyword.trim().toLowerCase();
         MyLinkedList<Student> matches = new MyLinkedList<>();

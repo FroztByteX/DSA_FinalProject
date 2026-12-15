@@ -2,11 +2,6 @@ package circa.performance;
 
 import java.lang.management.ManagementFactory;
 
- 
-
-
-
- 
 final class MemoryProbe {
     private static final boolean EXACT;
     private static final Reader READER;
@@ -20,7 +15,6 @@ final class MemoryProbe {
         try {
             reader = Precise.create();
         } catch (Throwable unavailable) {
-            
         }
         EXACT = reader != null;
         READER = reader != null ? reader : () -> {
@@ -29,7 +23,6 @@ final class MemoryProbe {
         };
     }
 
-      
     private static final class Precise {
         static Reader create() {
             java.lang.management.ThreadMXBean base = ManagementFactory.getThreadMXBean();

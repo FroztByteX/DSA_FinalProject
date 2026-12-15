@@ -54,7 +54,6 @@ public class BorrowRequestRepository implements Repository<Integer, BorrowReques
         return result;
     }
 
-      
     public MyLinkedList<BorrowRequest> findByStatus(RequestStatus status) {
         MyLinkedList<BorrowRequest> result = new MyLinkedList<>();
         for (BorrowRequest request : requests) {

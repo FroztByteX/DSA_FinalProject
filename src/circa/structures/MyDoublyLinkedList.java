@@ -81,10 +81,6 @@ public class MyDoublyLinkedList<T> implements Iterable<T> {
         cursor = tail;
     }
 
-    public void moveToFirst() {
-        cursor = head;
-    }
-
     public int currentPosition() {
         int position = 0;
         for (Node<T> n = head; n != null; n = n.next) {

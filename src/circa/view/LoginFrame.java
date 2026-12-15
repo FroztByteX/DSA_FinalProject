@@ -127,7 +127,7 @@ public class LoginFrame extends JFrame {
         button.setFont(button.getFont().deriveFont(underline));
         Theme.tint(button, null, Theme.Role.HEADING);
     }
-    
+
     private static void styleButton(JButton button) {
         button.setBackground(Theme.NAVY);
         button.setFont(button.getFont().deriveFont(Font.BOLD));

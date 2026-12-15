@@ -148,11 +148,6 @@ public class StatCard extends JPanel {
         repaint();
     }
 
-    public void setAccent(Color accent) {
-        this.accent = accent;
-        repaint();
-    }
-
     @Override
     public Dimension getPreferredSize() {
         Dimension size = super.getPreferredSize();

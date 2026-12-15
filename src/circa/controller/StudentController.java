@@ -31,7 +31,6 @@ public class StudentController {
                 () -> bookService.search(keyword, category, sort, releasedFrom, releasedTo), found -> found.length);
     }
 
-      
     public RunStats lastRun() {
         return tracker.last();
     }
@@ -60,15 +59,10 @@ public class StudentController {
         return borrowingService.countOverdue(student.getId());
     }
 
-    public int dueTodayCount(Student student) {
-        return borrowingService.countDueToday(student.getId());
-    }
-
     public BorrowRecord[] dueToday(Student student) {
         return borrowingService.dueTodayOf(student.getId());
     }
 
-      
     public String borrowRestriction(Student student) {
         return borrowingService.borrowRestriction(student.getId());
     }
@@ -89,12 +83,10 @@ public class StudentController {
         return BorrowingService.LOAN_DAYS;
     }
 
-      
     public int pendingRequestCount(Student student) {
         return borrowingService.countPendingRequests(student.getId());
     }
 
-      
     public String borrowRequestProblem(Student student, String bookId) {
         try {
             borrowingService.checkBorrowRequest(student.getId(), bookId);
@@ -104,7 +96,6 @@ public class StudentController {
         }
     }
 
-      
     public Result<BorrowRequest> submitBorrowRequest(Student student, String bookId, String purpose) {
         try {
             BorrowRequest request = borrowingService.submitBorrowRequest(student.getId(), bookId, purpose);

@@ -16,7 +16,6 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 
-  
 public class ManageRequestsPanel extends RefreshablePanel {
     private static final String ALL = "All";
 
@@ -89,7 +88,7 @@ public class ManageRequestsPanel extends RefreshablePanel {
         }
         String reason = JOptionPane.showInputDialog(this, "Reason for rejecting (optional, the student will see it):",
                 "Reject Request", JOptionPane.QUESTION_MESSAGE);
-        if (reason != null) { 
+        if (reason != null) {
             Messages.show(this, controller.rejectRequest(request.getId(), reason));
             refresh();
         }

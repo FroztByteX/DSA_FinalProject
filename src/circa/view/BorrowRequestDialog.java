@@ -23,7 +23,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 
-  
 public class BorrowRequestDialog extends JDialog {
     private final JTextArea purposeArea = new JTextArea(4, 30);
     private final JCheckBox agreeBox = new JCheckBox("I will return the book on or before the due date.");

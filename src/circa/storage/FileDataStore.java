@@ -213,7 +213,6 @@ public class FileDataStore implements DataStore {
         }
     }
 
-      
     private void loadRequests() throws IOException {
         if (!Files.exists(directory.resolve(REQUESTS))) {
             return;
@@ -222,7 +221,7 @@ public class FileDataStore implements DataStore {
             Book book = books.findById(f[1]);
             Student student = users.findStudent(f[2]);
             if (book == null || student == null) {
-                continue; 
+                continue;
             }
             BorrowRequest request = new BorrowRequest(Integer.parseInt(f[0]), book, student,
                     LocalDate.parse(f[3]), f[4]);

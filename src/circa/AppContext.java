@@ -80,10 +80,6 @@ public class AppContext {
         SampleBooks.addOnce(adminController);
     }
 
-     
-
-
- 
     private boolean ensureLibrarian(UserRepository users) {
         for (Person person : users.findAll()) {
             if (person.getRole() == UserRole.LIBRARIAN) {

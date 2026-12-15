@@ -5,7 +5,6 @@ import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 
-  
 public class PerformanceLabel extends JLabel implements Themed {
     public PerformanceLabel() {
         setOpaque(true);

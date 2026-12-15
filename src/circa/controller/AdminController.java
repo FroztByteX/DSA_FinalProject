@@ -88,7 +88,6 @@ public class AdminController {
         return tracker.measure("Student search", OperationComplexity.STUDENT_SEARCH, () -> userService.searchStudents(keyword), found -> found.length);
     }
 
-      
     public RunStats lastRun() {
         return tracker.last();
     }
@@ -135,7 +134,6 @@ public class AdminController {
                 () -> borrowingService.activeRecords(sort, dueFrom, dueTo, dueTodayOnly), found -> found.length);
     }
 
-      
     public BorrowRecord[] searchActiveRecords(String keyword, RecordSort sort, LocalDate dueFrom, LocalDate dueTo,
                                               boolean dueTodayOnly) {
         return tracker.measure("Return search", OperationComplexity.RETURN_SEARCH,
@@ -153,7 +151,6 @@ public class AdminController {
         }
     }
 
-      
     public BorrowRequest[] borrowRequests(RequestStatus status) {
         return tracker.measure("Request filter", OperationComplexity.REQUEST_FILTER, () -> borrowingService.requests(status), found -> found.length);
     }

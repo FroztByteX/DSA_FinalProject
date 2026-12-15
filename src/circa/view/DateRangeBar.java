@@ -6,7 +6,6 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-  
 public class DateRangeBar extends JPanel {
     private final DatePicker fromPicker = new DatePicker(this::changed);
     private final DatePicker toPicker = new DatePicker(this::changed);
@@ -39,7 +38,6 @@ public class DateRangeBar extends JPanel {
     }
 
     private void changed() {
-        
         fromPicker.setLimits(null, toPicker.getDate());
         toPicker.setLimits(fromPicker.getDate(), null);
         onChange.run();
