@@ -18,7 +18,6 @@ import circa.service.UserService;
 import circa.storage.DataStore;
 import circa.storage.FileDataStore;
 import circa.storage.StorageException;
-import circa.undo.UndoManager;
 import circa.view.AdminFrame;
 import circa.view.LoginFrame;
 import circa.view.Messages;
@@ -67,12 +66,11 @@ public class AppContext {
             store.save();
         }
 
-        UndoManager undoManager = new UndoManager();
         BookService bookService = new BookService(bookRepository, store);
         UserService userService = new UserService(userRepository, recordRepository, store);
         BorrowingService borrowingService = new BorrowingService(
                 bookRepository, userRepository, recordRepository, requestRepository, transactionRepository,
-                undoManager, store);
+                store);
 
         authController = new AuthController(userService);
         studentController = new StudentController(bookService, borrowingService);

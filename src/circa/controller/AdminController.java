@@ -186,16 +186,4 @@ public class AdminController {
             return Result.fail(e.getMessage());
         }
     }
-
-    public Result<String> undoLast() {
-        try {
-            return Result.ok("Undone: " + borrowingService.undoLast(), null);
-        } catch (LibraryException e) {
-            return Result.fail(e.getMessage());
-        }
-    }
-
-    public String[] recentActions() {
-        return borrowingService.recentActions();
-    }
 }

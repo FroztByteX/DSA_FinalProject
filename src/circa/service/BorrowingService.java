@@ -15,11 +15,6 @@ import circa.repository.UserRepository;
 import circa.storage.DataStore;
 import circa.structures.MergeSort;
 import circa.structures.MyLinkedList;
-import circa.undo.BorrowAction;
-import circa.undo.ReserveAction;
-import circa.undo.ReturnAction;
-import circa.undo.UndoManager;
-import circa.undo.UndoableAction;
 import java.time.LocalDate;
 
 public class BorrowingService {
@@ -34,19 +29,17 @@ public class BorrowingService {
     private final BorrowRecordRepository records;
     private final BorrowRequestRepository requests;
     private final TransactionRepository transactions;
-    private final UndoManager undoManager;
     private final DataStore store;
 
     public BorrowingService(BookRepository books, UserRepository users, BorrowRecordRepository records,
                             BorrowRequestRepository requests, TransactionRepository transactions,
-                            UndoManager undoManager, DataStore store) {
+                            DataStore store) {
         this.store = store;
         this.books = books;
         this.users = users;
         this.records = records;
         this.requests = requests;
         this.transactions = transactions;
-        this.undoManager = undoManager;
     }
 
     private Student requireStudent(String studentId) throws LibraryException {
@@ -119,9 +112,7 @@ public class BorrowingService {
         if (request != null) {
             request.approve(today);
         }
-        Transaction transaction = log(TransactionType.BORROW, book, student);
-        undoManager.record(new BorrowAction(student, book, transaction, transactions, record, records, fromQueue,
-                request));
+        log(TransactionType.BORROW, book, student);
         store.save();
         return record;
     }
@@ -246,8 +237,7 @@ public class BorrowingService {
         }
         record.markReturned(LocalDate.now());
         record.getBook().checkIn();
-        Transaction transaction = log(TransactionType.RETURN, record.getBook(), record.getStudent());
-        undoManager.record(new ReturnAction(record.getStudent(), record.getBook(), transaction, transactions, record));
+        log(TransactionType.RETURN, record.getBook(), record.getStudent());
         store.save();
         return record;
     }
@@ -269,8 +259,7 @@ public class BorrowingService {
                     + " books). Cancel a pending request first.");
         }
         book.getReservations().enqueue(student.getId());
-        Transaction transaction = log(TransactionType.RESERVE, book, student);
-        undoManager.record(new ReserveAction(student, book, transaction, transactions));
+        log(TransactionType.RESERVE, book, student);
         store.save();
         return book.getReservations().positionOf(student.getId());
     }
@@ -282,24 +271,6 @@ public class BorrowingService {
             throw new LibraryException("No reservation found for this book.");
         }
         store.save();
-    }
-
-    public String undoLast() throws LibraryException {
-        UndoableAction action = undoManager.popLast();
-        if (action == null) {
-            throw new LibraryException("Nothing to undo.");
-        }
-        try {
-            action.undo();
-        } catch (IllegalStateException e) {
-            throw new LibraryException("Cannot undo: " + e.getMessage());
-        }
-        store.save();
-        return action.describe();
-    }
-
-    public String[] recentActions() {
-        return undoManager.recentDescriptions();
     }
 
     public int countActiveLoans(String studentId) {
