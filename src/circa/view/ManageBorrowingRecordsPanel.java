@@ -5,7 +5,6 @@ import circa.model.BorrowRecord;
 import circa.service.RecordDateField;
 import circa.service.RecordSort;
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.LocalDate;
@@ -14,7 +13,6 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -27,9 +25,9 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
     private final JComboBox<RecordSort> sortBox = new JComboBox<>(RecordSort.values());
     private final DefaultTableModel model = Widgets.readOnlyModel(
             "Record ID", "Book", "Student", "Borrow Date", "Due Date", "Return Date", "Status");
-    private final JList<String> actionList = new JList<>();
     private final JComboBox<RecordDateField> dateFieldBox = new JComboBox<>(RecordDateField.values());
     private final JCheckBox dueTodayBox = new JCheckBox("Due today only");
+    private final JTable table = new JTable(model);
     private final PerformanceLabel performance = new PerformanceLabel();
     private final DateRangeBar dateFilter = new DateRangeBar("", this::refresh);
 
@@ -37,6 +35,7 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
         this.controller = controller;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        Widgets.sortable(table);
 
         JButton issueButton = new JButton("Issue Book");
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -44,14 +43,6 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
         top.add(sortBox);
         top.add(issueButton);
         top.add(performance);
-
-        JButton undoButton = new JButton("Undo Last Action");
-        JPanel recent = new JPanel(new BorderLayout(5, 5));
-        recent.setBorder(BorderFactory.createTitledBorder("Recent Actions (latest first)"));
-        JScrollPane listScroll = new JScrollPane(actionList);
-        listScroll.setPreferredSize(new Dimension(0, 110));
-        recent.add(listScroll, BorderLayout.CENTER);
-        recent.add(undoButton, BorderLayout.SOUTH);
 
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
         filters.add(new JLabel("Filter by:"));
@@ -63,17 +54,12 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
         north.add(filters);
 
         add(north, BorderLayout.NORTH);
-        add(new JScrollPane(new JTable(model)), BorderLayout.CENTER);
-        add(recent, BorderLayout.SOUTH);
+        add(new JScrollPane(table), BorderLayout.CENTER);
 
         sortBox.addActionListener(e -> refresh());
         dateFieldBox.addActionListener(e -> refresh());
         dueTodayBox.addActionListener(e -> refresh());
         issueButton.addActionListener(e -> issueBook());
-        undoButton.addActionListener(e -> {
-            Messages.show(this, controller.undoLast());
-            refresh();
-        });
     }
 
     private void issueBook() {
@@ -104,6 +90,5 @@ public class ManageBorrowingRecordsPanel extends RefreshablePanel {
                     Formats.date(record.getBorrowDate()), Formats.date(record.getDueDate()),
                     Formats.date(record.getReturnDate()), record.getStatus(today)});
         }
-        actionList.setListData(controller.recentActions());
     }
 }

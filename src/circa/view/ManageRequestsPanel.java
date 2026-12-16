@@ -4,7 +4,12 @@ import circa.controller.AdminController;
 import circa.model.BorrowRequest;
 import circa.model.RequestStatus;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -14,6 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 public class ManageRequestsPanel extends RefreshablePanel {
@@ -27,31 +33,48 @@ public class ManageRequestsPanel extends RefreshablePanel {
             "Request ID", "Request Date", "Student", "Book", "Purpose", "Status", "Decision Date");
     private final JTable table = new JTable(model);
     private final PerformanceLabel performance = new PerformanceLabel();
+    private final JButton viewButton = new JButton("View Request Form");
+    private final JButton approveButton = new JButton("Approve");
+    private final JButton rejectButton = new JButton("Reject");
+    private final JPanel buttonBar = new JPanel(new GridLayout(1, 3, 8, 0));
     private BorrowRequest[] rows = new BorrowRequest[0];
+    private int buttonSize = -1;
 
     public ManageRequestsPanel(AdminController controller) {
         this.controller = controller;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        Widgets.sortable(table);
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Show:"));
-        top.add(statusBox);
-        top.add(pendingLabel);
+        JPanel filter = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filter.add(new JLabel("Show:"));
+        filter.add(statusBox);
+        filter.add(pendingLabel);
 
-        JButton viewButton = new JButton("View Request Form");
-        JButton approveButton = new JButton("Approve");
-        JButton rejectButton = new JButton("Reject");
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        actions.add(viewButton);
-        actions.add(approveButton);
-        actions.add(rejectButton);
-        actions.add(javax.swing.Box.createHorizontalStrut(20));
-        actions.add(performance);
+        styleAction(viewButton, null);
+        styleAction(approveButton, Theme.APPROVE);
+        styleAction(rejectButton, Theme.REJECT);
+        buttonBar.add(viewButton);
+        buttonBar.add(approveButton);
+        buttonBar.add(rejectButton);
+
+        JPanel top = new JPanel(new BorderLayout(12, 0));
+        top.add(filter, BorderLayout.CENTER);
+        top.add(buttonBar, BorderLayout.EAST);
+
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        footer.add(performance);
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(actions, BorderLayout.SOUTH);
+        add(footer, BorderLayout.SOUTH);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                fitButtons(getWidth());
+            }
+        });
 
         statusBox.addActionListener(e -> refresh());
         viewButton.addActionListener(e -> {
@@ -70,12 +93,50 @@ public class ManageRequestsPanel extends RefreshablePanel {
             Messages.info(this, "Select a request first.");
             return null;
         }
-        return rows[row];
+        return rows[table.convertRowIndexToModel(row)];
+    }
+
+    private static void styleAction(JButton button, Color color) {
+        if (color != null) {
+            button.setBackground(color);
+            button.setForeground(Color.WHITE);
+        }
+        button.setFocusPainted(false);
+    }
+
+    /** Keeps the action buttons readable: compact when the window is small, larger when it is wide. */
+    private void fitButtons(int width) {
+        int size = width < 800 ? 0 : width < 1200 ? 1 : 2;
+        if (size == buttonSize) {
+            return;
+        }
+        buttonSize = size;
+        float font = size == 0 ? 12f : size == 1 ? 13f : 15f;
+        int vertical = size == 0 ? 6 : size == 1 ? 8 : 11;
+        int horizontal = size == 0 ? 10 : size == 1 ? 16 : 26;
+        for (JButton button : new JButton[]{viewButton, approveButton, rejectButton}) {
+            button.setFont(button.getFont().deriveFont(Font.BOLD, font));
+            button.setBorder(BorderFactory.createEmptyBorder(vertical, horizontal, vertical, horizontal));
+        }
+        buttonBar.revalidate();
+        buttonBar.repaint();
+    }
+
+    private String summary(BorrowRequest request) {
+        return "Request #" + request.getId() + "\nStudent: " + request.getStudent().getName()
+                + " (" + request.getStudent().getId() + ")\nBook: " + request.getBook().getTitle();
     }
 
     private void approve() {
         BorrowRequest request = selected();
-        if (request != null) {
+        if (request == null) {
+            return;
+        }
+        int choice = JOptionPane.showOptionDialog(this,
+                "Approve this borrow request?\n\n" + summary(request), "Approve Request",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null,
+                new Object[]{"Approve", "Cancel"}, "Cancel");
+        if (choice == 0) {
             Messages.show(this, controller.approveRequest(request.getId()));
             refresh();
         }
@@ -86,10 +147,17 @@ public class ManageRequestsPanel extends RefreshablePanel {
         if (request == null) {
             return;
         }
-        String reason = JOptionPane.showInputDialog(this, "Reason for rejecting (optional, the student will see it):",
-                "Reject Request", JOptionPane.QUESTION_MESSAGE);
-        if (reason != null) {
-            Messages.show(this, controller.rejectRequest(request.getId(), reason));
+        JTextField reason = new JTextField(28);
+        JPanel form = new JPanel(new BorderLayout(0, 6));
+        form.add(new JLabel("<html>Reject this borrow request?<br><br>"
+                + summary(request).replace("\n", "<br>")
+                + "<br><br>Reason (optional, the student will see it):</html>"), BorderLayout.NORTH);
+        form.add(reason, BorderLayout.CENTER);
+        int choice = JOptionPane.showOptionDialog(this, form, "Reject Request",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null,
+                new Object[]{"Reject", "Cancel"}, "Cancel");
+        if (choice == 0) {
+            Messages.show(this, controller.rejectRequest(request.getId(), reason.getText()));
             refresh();
         }
     }

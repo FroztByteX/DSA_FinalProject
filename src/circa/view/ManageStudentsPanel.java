@@ -27,6 +27,7 @@ public class ManageStudentsPanel extends RefreshablePanel {
         this.controller = controller;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        Widgets.sortable(table);
 
         JButton addButton = new JButton("+ Add Student");
         JButton resetButton = new JButton("Reset Password");
@@ -60,7 +61,7 @@ public class ManageStudentsPanel extends RefreshablePanel {
             Messages.info(this, "Select a student first.");
             return null;
         }
-        return rows[row];
+        return rows[table.convertRowIndexToModel(row)];
     }
 
     private void addStudent() {

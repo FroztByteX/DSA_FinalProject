@@ -41,7 +41,9 @@ public class BookTrackerDialog extends JDialog {
         info.setLineWrap(true);
         info.setWrapStyleWord(true);
 
-        JScrollPane loans = new JScrollPane(new JTable(model));
+        JTable loansTable = new JTable(model);
+        Widgets.sortable(loansTable);
+        JScrollPane loans = new JScrollPane(loansTable);
         loans.setBorder(BorderFactory.createTitledBorder("Borrowing activity"));
         loans.setPreferredSize(new java.awt.Dimension(0, 170));
 

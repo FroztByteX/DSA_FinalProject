@@ -40,6 +40,8 @@ public final class Theme {
     public static final Color ALERT = new Color(0xE5484D);
     public static final Color AMBER = new Color(0xF59E0B);
     public static final Color VIOLET = new Color(0x8B7FD9);
+    public static final Color APPROVE = new Color(0x1B7F46);
+    public static final Color REJECT = new Color(0xC62828);
     private static final String BACKGROUND_ROLE = "circa.background";
     private static final String FOREGROUND_ROLE = "circa.foreground";
 
@@ -327,7 +329,8 @@ public final class Theme {
         @Override
         protected void paintButtonPressed(Graphics g, AbstractButton b) {
             if (b.isContentAreaFilled()) {
-                g.setColor(buttonPressed());
+                Color base = b.getBackground();
+                g.setColor(base instanceof javax.swing.plaf.UIResource ? buttonPressed() : base.darker());
                 g.fillRect(0, 0, b.getWidth(), b.getHeight());
             }
         }

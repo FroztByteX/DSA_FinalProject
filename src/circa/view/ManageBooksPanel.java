@@ -35,8 +35,11 @@ public class ManageBooksPanel extends RefreshablePanel {
         this.controller = controller;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        Widgets.sortable(table);
 
         JButton addButton = new JButton("+ Add Book");
+        addButton.setBackground(Theme.GOLD);
+        addButton.setForeground(Theme.NAVY);
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
         controls.add(new JLabel("Sort by:"));
         controls.add(sortBox);
@@ -82,7 +85,7 @@ public class ManageBooksPanel extends RefreshablePanel {
             Messages.info(this, "Select a book first.");
             return null;
         }
-        return rows[row];
+        return rows[table.convertRowIndexToModel(row)];
     }
 
     private void addBook() {

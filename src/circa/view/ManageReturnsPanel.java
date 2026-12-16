@@ -31,6 +31,7 @@ public class ManageReturnsPanel extends RefreshablePanel {
         this.controller = controller;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        Widgets.sortable(table);
 
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.add(searchField, BorderLayout.CENTER);
@@ -62,7 +63,7 @@ public class ManageReturnsPanel extends RefreshablePanel {
                 Messages.info(this, "Select a borrowed book first.");
                 return;
             }
-            Messages.show(this, controller.processReturn(rows[row].getId()));
+            Messages.show(this, controller.processReturn(rows[table.convertRowIndexToModel(row)].getId()));
             refresh();
         });
     }
