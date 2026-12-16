@@ -104,7 +104,6 @@ public class ManageRequestsPanel extends RefreshablePanel {
         button.setFocusPainted(false);
     }
 
-    /** Keeps the action buttons readable: compact when the window is small, larger when it is wide. */
     private void fitButtons(int width) {
         int size = width < 800 ? 0 : width < 1200 ? 1 : 2;
         if (size == buttonSize) {

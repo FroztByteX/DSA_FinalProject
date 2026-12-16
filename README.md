@@ -2,9 +2,9 @@
 
 ## Description
 
-CIRCA is a Java desktop (Swing) application for managing a school library. Students can search the book catalog, borrow and return books, reserve books that are currently unavailable, and view their borrowing history. Librarians can approve or reject borrow requests, manage the book inventory, student accounts, borrowing records and returns, and can undo the most recent transaction if a mistake was made.
+CIRCA is a Java desktop (Swing) application for managing a school library. Students can search the book catalog, borrow and return books, reserve books that are currently unavailable, and view their borrowing history. Librarians can approve or reject borrow requests, manage the book inventory, student accounts, borrowing records and returns.
 
-The project addresses two problems: slowdowns when the amount of library data grows, and the lack of a way to recover from transactional errors. It does this by using suitable data structures and algorithms instead of simple lists, and by keeping a stack of recent actions that can be undone.
+The project addresses the slowdowns that appear when the amount of library data grows. It does this by using suitable data structures and algorithms instead of simple lists.
 
 **Main features**
 
@@ -23,7 +23,9 @@ The project addresses two problems: slowdowns when the amount of library data gr
 - First-in-first-out reservation queue for books with no available copies
 - Automatic update of book availability
 - Borrowing history that can be browsed forward and backward
-- Librarian dashboard: manage books, students, borrowing records and returns, plus undo
+- Librarian dashboard: manage books, students, borrowing requests, borrowing records and returns
+- Confirmation dialogs before a librarian approves or rejects a borrow request (a rejection can include a reason for the student)
+- Every table can be sorted by clicking a column header (click again to reverse the order)
 - Book Tracker: a live window that shows who has borrowed a book, the due dates and the current status
 - Librarian date filters: release date (books), borrow / due / return date and "due today only" (borrowing records), due date and "due today only" (returns)
 - Data saved to plain text (.txt) files and reloaded on the next start
@@ -37,7 +39,6 @@ The project addresses two problems: slowdowns when the amount of library data gr
 | Doubly linked list | A student's transaction history (previous / next) |
 | Queue | Reservation queue of each book (FIFO) |
 | Hash table | Fast lookup of books, users, records by ID |
-| Stack | Recent actions for undo (LIFO) |
 | Merge sort | Sorting books, records and transactions |
 | Binary search tree | Books ordered by title |
 
@@ -102,7 +103,7 @@ On the first start the program loads the 100 books defined in `src/circa/SampleB
 
 ### Saved data
 
-The `data/` folder holds `users.txt`, `books.txt`, `borrow_records.txt`, `borrow_requests.txt` and `transactions.txt`, and is updated after every change. Book cover pictures are kept in `data/covers/`. The `data/` folder is listed in `.gitignore`, so it is not uploaded to the repository and is created on the first start. To start again from an empty system, close the program and delete the `data/` folder. Data files saved by an earlier version (without book release dates) still load; those books simply show no release date until a librarian edits them. The undo history only lasts for the current session.
+The `data/` folder holds `users.txt`, `books.txt`, `borrow_records.txt`, `borrow_requests.txt` and `transactions.txt`, and is updated after every change. Book cover pictures are kept in `data/covers/`. The `data/` folder is listed in `.gitignore`, so it is not uploaded to the repository and is created on the first start. To start again from an empty system, close the program and delete the `data/` folder. Data files saved by an earlier version (without book release dates) still load; those books simply show no release date until a librarian edits them.
 
 Two small marker files in `data/` stop the one-time setup from running again:
 
@@ -146,8 +147,7 @@ src/circa/
   repository/            In-memory storage of books, users, records, requests and transactions
   storage/               Reading and writing the .txt data files
   model/                 Book, Student, Librarian, BorrowRecord, BorrowRequest, Transaction
-  undo/                  Undo stack and the undoable actions (borrow, return, reserve)
-  structures/            Own linked list, doubly linked list, queue, stack, hash table, merge sort and BST
+  structures/            Own linked list, doubly linked list, queue, hash table, merge sort and BST
   performance/           Time and memory measurement and complexity estimates
 images/                  Logo files (light and dark)
 GUI Screenshots/         Screenshots of the login page and the dashboards
