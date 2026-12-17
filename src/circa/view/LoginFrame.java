@@ -105,7 +105,7 @@ public class LoginFrame extends JFrame {
         wrapper.setOpaque(false);
         wrapper.add(card);
 
-        JButton themeButton = new JButton();
+        JButton themeButton = new GlassButton();
         ThemeIcon.apply(themeButton);
         themeButton.addActionListener(e -> {
             Theme.setDark(!Theme.isDark());
@@ -178,6 +178,53 @@ public class LoginFrame extends JFrame {
         if (result.isSuccess()) {
             idField.setText(result.getValue().getId());
             passwordField.setText("");
+        }
+    }
+
+    private static final class GlassButton extends JButton {
+        private GlassButton() {
+            setOpaque(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setRolloverEnabled(true);
+            setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            boolean dark = Theme.isDark();
+            boolean hover = getModel().isRollover();
+            boolean pressed = getModel().isPressed();
+            int w = getWidth() - 2;
+            int h = getHeight() - 2;
+            RoundRectangle2D glass = new RoundRectangle2D.Double(1, 1, w, h, 16, 16);
+            Backdrop backdrop = (Backdrop) SwingUtilities.getAncestorOfClass(Backdrop.class, this);
+            if (backdrop != null) {
+                BufferedImage frosted = backdrop.frosted();
+                if (frosted != null) {
+                    java.awt.Point origin = SwingUtilities.convertPoint(this, 0, 0, backdrop);
+                    Graphics2D clip = (Graphics2D) g2.create();
+                    clip.clip(glass);
+                    clip.drawImage(frosted, -origin.x, -origin.y, null);
+                    clip.dispose();
+                }
+            }
+            int tintAlpha = pressed ? 130 : hover ? 105 : 80;
+            g2.setColor(dark ? new Color(255, 255, 255, pressed ? 70 : hover ? 56 : 38) : new Color(30, 52, 118, tintAlpha));
+            g2.fill(glass);
+            g2.setPaint(new GradientPaint(0, 1, new Color(255, 255, 255, dark ? 60 : 110),
+                    0, 1 + h * 0.6f, new Color(255, 255, 255, 0)));
+            g2.fill(glass);
+            g2.setStroke(new java.awt.BasicStroke(1.3f));
+            g2.setPaint(new GradientPaint(1, 1, new Color(255, 255, 255, dark ? 170 : 230),
+                    1 + w, 1 + h, new Color(255, 255, 255, dark ? 50 : 90)));
+            g2.draw(new RoundRectangle2D.Double(1.6, 1.6, w - 1.2, h - 1.2, 16, 16));
+            g2.dispose();
+            super.paintComponent(g);
         }
     }
 
