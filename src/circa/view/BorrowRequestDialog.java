@@ -67,7 +67,6 @@ public class BorrowRequestDialog extends JDialog {
 
         JButton submit = new JButton("Submit Request");
         JButton cancel = new JButton("Cancel");
-        cancel
         submit.addActionListener(e -> submit());
         cancel.addActionListener(e -> dispose());
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));

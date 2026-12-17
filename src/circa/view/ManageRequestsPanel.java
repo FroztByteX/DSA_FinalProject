@@ -126,9 +126,20 @@ public class ManageRequestsPanel extends RefreshablePanel {
                 + " (" + request.getStudent().getId() + ")\nBook: " + request.getBook().getTitle();
     }
 
+    private boolean alreadyDecided(BorrowRequest request, String action) {
+        if (request.isPending()) {
+            return false;
+        }
+        String status = request.getStatus().toString().toLowerCase();
+        String date = request.getDecisionDate() == null ? "" : " on " + Formats.date(request.getDecisionDate());
+        Messages.info(this, "Request #" + request.getId() + " was already " + status + date
+                + ".\nOnly pending requests can be " + action + "d.");
+        return true;
+    }
+
     private void approve() {
         BorrowRequest request = selected();
-        if (request == null) {
+        if (request == null || alreadyDecided(request, "approve")) {
             return;
         }
         int choice = JOptionPane.showOptionDialog(this,
@@ -143,7 +154,7 @@ public class ManageRequestsPanel extends RefreshablePanel {
 
     private void reject() {
         BorrowRequest request = selected();
-        if (request == null) {
+        if (request == null || alreadyDecided(request, "reject")) {
             return;
         }
         JTextField reason = new JTextField(28);
